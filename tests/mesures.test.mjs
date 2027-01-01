@@ -13,6 +13,7 @@ test('délai, oublis et jours ouvrables', () => {
   assert.equal(r.mesures.temps_humain.valeur, 10); assert.equal(r.mesures.cout.valeur, 10);
 });
 test('un relevé douteux est refusé', () => {
+  assert.throws(() => mesurer(`${T}1,2026-11-01T09:00,2026-11-02T09:00,non,1\n`, P), /hors de la période/);
   assert.throws(() => mesurer(`${T}1,2026-12-25T09:00,,non,1\n`, P), /hors de la période/);
   assert.throws(() => mesurer(`${T}1,2026-11-03T09:00,2026-11-02T09:00,non,1\n`, P), /Réponse avant la demande/);
   assert.throws(() => mesurer('id,recue_le\n1,x\n', P), /Colonne absente/);
@@ -23,3 +24,4 @@ test('une mesure à zéro au départ doit y rester', () => {
   assert.ok(comparer(m(0), m(0), cibles).every((x) => x.atteinte));
   assert.ok(comparer(m(0), m(1), cibles).every((x) => !x.atteinte));
 });
+

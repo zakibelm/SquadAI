@@ -75,3 +75,34 @@ Les phases 2 et 3 peuvent avancer en parallèle.
 ## La prochaine action
 
 **Zaki fusionne la solution, puis lance un premier mandat fictif avec Camille.** Tout le reste en dépend.
+
+
+## Pilotage renforcé — cible de qualité 9,5/10
+
+La cible n'est pas une note acquise. Chaque phase garde ses conditions de sortie ci-dessus ; aucune moyenne ne compense un défaut bloquant, une signature simulée ou un essai absent.
+
+| Axe | Poids | Preuve attendue |
+| --- | --- | --- |
+| Fiabilité du moteur | 25 % | Suite automatisée verte sur Windows et Linux, cas de refus et régressions compris |
+| Conversation avec Camille | 25 % | Mandat fictif fermé dans une vraie session, traces de délégation, refus, arrêt et reprise |
+| Protection et récupération | 20 % | Accès minimaux vérifiés, arrêt constaté, restauration d'une copie privée essayée |
+| Utilité opérationnelle | 20 % | Mesure initiale, critères du pilote et comparaison finale sur les 30 jours prévus |
+| Exploitation et clarté | 10 % | SOP suivi sans contournement, erreurs explicites, coûts et réserves renseignés |
+
+Pour chaque axe, attribuer une note de 0 à 10 uniquement à partir de preuves identifiées (commande, commit, journal ou mesure). Un axe non essayé reste « non évalué » : ne pas calculer de note globale tant qu'il en reste un. Objectif : au moins 9,5 pondéré, aucun axe sous 9 et aucun défaut bloquant ouvert. Il s'agit d'une grille interne, pas d'une certification indépendante.
+
+### Ordre d'exécution
+
+1. Stabiliser les calculs et les garde-fous avec des tests de régression ; conserver le résultat et le commit.
+2. Terminer la phase 1 dans la vraie session Camille. Une erreur d'authentification ne valide aucune étape du mandat.
+3. Préparer les valeurs du pilote sous forme de propositions, puis faire décider Zaki ; constater l'infrastructure sans changement de production.
+4. Exécuter le pilote interne et son suivi. Les trente jours d'observation ne peuvent pas être remplacés par une simulation.
+5. Préparer l'offre et le support du premier client ; obtenir l'entente et la réception réelles avant de déclarer la phase 5 terminée.
+6. Étendre aux autres postes après leurs essais. Modifier la plateforme seulement sur une limite observée.
+
+### Règles de suivi
+
+- Le responsable de l'implémentation peut corriger le code et la documentation ; il ne signe pas à la place de Zaki les étapes du mandat.
+- Maintenir un état distinguant « construit », « testé automatiquement », « essayé avec Camille » et « observé en pilote ».
+- Pour chaque anomalie : scénario reproductible, impact, correction, test, preuve de vérification.
+- Préparer les décisions en une fois, avec recommandation et conséquence ; garder les signatures explicites aux points prévus au SOP.
