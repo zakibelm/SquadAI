@@ -75,7 +75,7 @@ flowchart LR
 
 ## Prochaines étapes
 
-Lancer un premier mandat fictif avec Camille sur l’ordinateur de Zaki. La suite, jusqu’au premier client payant, est dans le [plan](docs/plan.md).
+Mener un premier mandat fictif avec Camille sur l’ordinateur de Zaki. Une mise en ligne est prévue à `squadai.z12.agency` ; rien n’y est encore déployé. La suite, jusqu’au premier client payant, est dans le [plan](docs/plan.md).
 
 Le skill de diagnostic des opérations, propre à Z12, reste à créer.
 
