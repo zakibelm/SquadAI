@@ -1,0 +1,606 @@
+{
+  "automatisation": {
+    "titre": "Automatisation",
+    "realisateur": "nadia",
+    "essais": "auto",
+    "etapes": [
+      {
+        "id": "cadrage",
+        "titre": "Cadrage",
+        "poste": "victor",
+        "livrables": [
+          {
+            "fichier": "01-cadrage.md",
+            "poste": "victor",
+            "sections": [
+              "Besoin",
+              "Périmètre",
+              "Exclusions"
+            ]
+          }
+        ],
+        "controles": [],
+        "approbation": true,
+        "accepte": "un seul processus ou livrable est visé, et Zaki approuve les notes"
+      },
+      {
+        "id": "diagnostic",
+        "titre": "Diagnostic",
+        "poste": "clara",
+        "livrables": [
+          {
+            "fichier": "02-diagnostic.md",
+            "poste": "clara",
+            "sections": [
+              "Processus actuel",
+              "Points de perte",
+              "Méthode de mesure"
+            ]
+          }
+        ],
+        "controles": [
+          "mesures_depart"
+        ],
+        "approbation": true,
+        "accepte": "Zaki confirme les chiffres de départ"
+      },
+      {
+        "id": "fiche",
+        "titre": "Coût et fiche de mandat",
+        "poste": "ines",
+        "livrables": [
+          {
+            "fichier": "03-estimation.md",
+            "poste": "nadia",
+            "sections": [
+              "Estimation",
+              "Risques",
+              "Interface d'essai"
+            ]
+          },
+          {
+            "fichier": "03-avis-infrastructure.md",
+            "poste": "hugo",
+            "sections": [
+              "Hébergement",
+              "Sécurité",
+              "Récupération"
+            ]
+          },
+          {
+            "fichier": "03-couts.md",
+            "poste": "ines",
+            "sections": [
+              "Hypothèses",
+              "Prix plancher"
+            ]
+          }
+        ],
+        "controles": [
+          "fiche_complete",
+          "marge_prevue",
+          "reserves_pretes"
+        ],
+        "approbation": true,
+        "accepte": "la fiche est complète, le taux de marge prévu atteint le seuil et Otto a écrit ses cas réservés avant la réalisation"
+      },
+      {
+        "id": "realisation",
+        "titre": "Réalisation",
+        "poste": "nadia",
+        "livrables": [
+          {
+            "fichier": "04-guide.md",
+            "poste": "nadia",
+            "sections": [
+              "Guide d'utilisation",
+              "Entretien"
+            ]
+          }
+        ],
+        "controles": [
+          "solution_presente",
+          "reglage_reussi"
+        ],
+        "approbation": false,
+        "accepte": "tous les cas de réglage réussissent sur la version livrée"
+      },
+      {
+        "id": "controle",
+        "titre": "Contrôle",
+        "poste": "otto",
+        "livrables": [
+          {
+            "fichier": "05-verdict.md",
+            "poste": "otto",
+            "sections": [
+              "Verdict",
+              "Preuves",
+              "Limites"
+            ]
+          }
+        ],
+        "controles": [
+          "reserves_reussies",
+          "aucun_defaut_bloquant"
+        ],
+        "approbation": false,
+        "accepte": "aucun défaut bloquant ne reste"
+      },
+      {
+        "id": "service",
+        "titre": "Mise en service",
+        "poste": "hugo",
+        "livrables": [
+          {
+            "fichier": "06-mise-en-service.md",
+            "poste": "hugo",
+            "sections": [
+              "Déploiement",
+              "Alertes",
+              "Retour arrière"
+            ]
+          }
+        ],
+        "controles": [
+          "reserves_reussies",
+          "preuves_service"
+        ],
+        "approbation": false,
+        "accepte": "les cinq preuves de mise en service sont au dossier"
+      },
+      {
+        "id": "bilan",
+        "titre": "Bilan et réception",
+        "poste": "ines",
+        "livrables": [
+          {
+            "fichier": "07-bilan.md",
+            "poste": "ines",
+            "sections": [
+              "Gain",
+              "Marge",
+              "Suites à donner"
+            ]
+          }
+        ],
+        "controles": [
+          "mesures_finales",
+          "couts_saisis"
+        ],
+        "approbation": true,
+        "accepte": "Zaki signe la réception"
+      }
+    ]
+  },
+  "application": {
+    "titre": "Site ou application",
+    "realisateur": "sam",
+    "essais": "auto",
+    "etapes": [
+      {
+        "id": "cadrage",
+        "titre": "Cadrage",
+        "poste": "victor",
+        "livrables": [
+          {
+            "fichier": "01-cadrage.md",
+            "poste": "victor",
+            "sections": [
+              "Besoin",
+              "Périmètre",
+              "Exclusions"
+            ]
+          }
+        ],
+        "controles": [],
+        "approbation": true,
+        "accepte": "un seul processus ou livrable est visé, et Zaki approuve les notes"
+      },
+      {
+        "id": "diagnostic",
+        "titre": "Diagnostic",
+        "poste": "clara",
+        "livrables": [
+          {
+            "fichier": "02-diagnostic.md",
+            "poste": "clara",
+            "sections": [
+              "Processus actuel",
+              "Points de perte",
+              "Méthode de mesure"
+            ]
+          }
+        ],
+        "controles": [
+          "mesures_depart"
+        ],
+        "approbation": true,
+        "accepte": "Zaki confirme les chiffres de départ"
+      },
+      {
+        "id": "fiche",
+        "titre": "Coût et fiche de mandat",
+        "poste": "ines",
+        "livrables": [
+          {
+            "fichier": "03-estimation.md",
+            "poste": "sam",
+            "sections": [
+              "Estimation",
+              "Risques",
+              "Interface d'essai"
+            ]
+          },
+          {
+            "fichier": "03-avis-infrastructure.md",
+            "poste": "hugo",
+            "sections": [
+              "Hébergement",
+              "Sécurité",
+              "Récupération"
+            ]
+          },
+          {
+            "fichier": "03-couts.md",
+            "poste": "ines",
+            "sections": [
+              "Hypothèses",
+              "Prix plancher"
+            ]
+          }
+        ],
+        "controles": [
+          "fiche_complete",
+          "marge_prevue",
+          "reserves_pretes"
+        ],
+        "approbation": true,
+        "accepte": "la fiche est complète, le taux de marge prévu atteint le seuil et Otto a écrit ses cas réservés avant la réalisation"
+      },
+      {
+        "id": "realisation",
+        "titre": "Réalisation",
+        "poste": "sam",
+        "livrables": [
+          {
+            "fichier": "04-guide.md",
+            "poste": "sam",
+            "sections": [
+              "Guide d'utilisation",
+              "Entretien"
+            ]
+          }
+        ],
+        "controles": [
+          "solution_presente",
+          "reglage_reussi"
+        ],
+        "approbation": false,
+        "accepte": "tous les cas de réglage réussissent sur la version livrée"
+      },
+      {
+        "id": "controle",
+        "titre": "Contrôle",
+        "poste": "otto",
+        "livrables": [
+          {
+            "fichier": "05-verdict.md",
+            "poste": "otto",
+            "sections": [
+              "Verdict",
+              "Preuves",
+              "Limites"
+            ]
+          }
+        ],
+        "controles": [
+          "reserves_reussies",
+          "aucun_defaut_bloquant"
+        ],
+        "approbation": false,
+        "accepte": "aucun défaut bloquant ne reste"
+      },
+      {
+        "id": "service",
+        "titre": "Mise en service",
+        "poste": "hugo",
+        "livrables": [
+          {
+            "fichier": "06-mise-en-service.md",
+            "poste": "hugo",
+            "sections": [
+              "Déploiement",
+              "Alertes",
+              "Retour arrière"
+            ]
+          }
+        ],
+        "controles": [
+          "reserves_reussies",
+          "preuves_service"
+        ],
+        "approbation": false,
+        "accepte": "les cinq preuves de mise en service sont au dossier"
+      },
+      {
+        "id": "bilan",
+        "titre": "Bilan et réception",
+        "poste": "ines",
+        "livrables": [
+          {
+            "fichier": "07-bilan.md",
+            "poste": "ines",
+            "sections": [
+              "Gain",
+              "Marge",
+              "Suites à donner"
+            ]
+          }
+        ],
+        "controles": [
+          "mesures_finales",
+          "couts_saisis"
+        ],
+        "approbation": true,
+        "accepte": "Zaki signe la réception"
+      }
+    ]
+  },
+  "formation": {
+    "titre": "Formation",
+    "realisateur": "clara",
+    "essais": "jugement",
+    "etapes": [
+      {
+        "id": "cadrage",
+        "titre": "Cadrage",
+        "poste": "victor",
+        "livrables": [
+          {
+            "fichier": "01-cadrage.md",
+            "poste": "victor",
+            "sections": [
+              "Besoin",
+              "Périmètre",
+              "Exclusions"
+            ]
+          }
+        ],
+        "controles": [],
+        "approbation": true,
+        "accepte": "un seul processus ou livrable est visé, et Zaki approuve les notes"
+      },
+      {
+        "id": "fiche",
+        "titre": "Coût et fiche de mandat",
+        "poste": "ines",
+        "livrables": [
+          {
+            "fichier": "02-estimation.md",
+            "poste": "clara",
+            "sections": [
+              "Estimation",
+              "Risques"
+            ]
+          },
+          {
+            "fichier": "02-couts.md",
+            "poste": "ines",
+            "sections": [
+              "Hypothèses",
+              "Prix plancher"
+            ]
+          }
+        ],
+        "controles": [
+          "fiche_complete",
+          "marge_prevue",
+          "criteres_prets"
+        ],
+        "approbation": true,
+        "accepte": "la fiche est complète, le taux de marge prévu atteint le seuil et Otto a écrit ses cas réservés avant la réalisation"
+      },
+      {
+        "id": "realisation",
+        "titre": "Réalisation",
+        "poste": "clara",
+        "livrables": [
+          {
+            "fichier": "03-guide.md",
+            "poste": "clara",
+            "sections": [
+              "Guide d'animation",
+              "Entretien"
+            ]
+          }
+        ],
+        "controles": [
+          "solution_presente"
+        ],
+        "approbation": false,
+        "accepte": "la production complète est dans solution/"
+      },
+      {
+        "id": "controle",
+        "titre": "Contrôle",
+        "poste": "otto",
+        "livrables": [
+          {
+            "fichier": "04-verdict.md",
+            "poste": "otto",
+            "sections": [
+              "Verdict",
+              "Preuves",
+              "Limites"
+            ]
+          }
+        ],
+        "controles": [
+          "jugement_reussi",
+          "aucun_defaut_bloquant"
+        ],
+        "approbation": false,
+        "accepte": "aucun défaut bloquant ne reste"
+      },
+      {
+        "id": "bilan",
+        "titre": "Bilan et réception",
+        "poste": "ines",
+        "livrables": [
+          {
+            "fichier": "05-bilan.md",
+            "poste": "ines",
+            "sections": [
+              "Gain",
+              "Marge",
+              "Suites à donner"
+            ]
+          }
+        ],
+        "controles": [
+          "couts_saisis"
+        ],
+        "approbation": true,
+        "accepte": "Zaki signe la réception"
+      }
+    ]
+  },
+  "brief-ia": {
+    "titre": "Le Brief IA",
+    "realisateur": "leo",
+    "essais": "jugement",
+    "etapes": [
+      {
+        "id": "sujets",
+        "titre": "Sujets vérifiés",
+        "poste": "iris",
+        "livrables": [
+          {
+            "fichier": "01-sujets.md",
+            "poste": "iris",
+            "sections": [
+              "Sujets retenus",
+              "Sources officielles",
+              "Rumeurs et incertitudes"
+            ]
+          }
+        ],
+        "controles": [],
+        "approbation": true,
+        "accepte": "chaque sujet a une source officielle et une date, et Zaki choisit les sujets"
+      },
+      {
+        "id": "fiche",
+        "titre": "Coût et fiche de mandat",
+        "poste": "ines",
+        "livrables": [
+          {
+            "fichier": "02-estimation.md",
+            "poste": "leo",
+            "sections": [
+              "Estimation",
+              "Risques"
+            ]
+          },
+          {
+            "fichier": "02-couts.md",
+            "poste": "ines",
+            "sections": [
+              "Hypothèses",
+              "Prix plancher"
+            ]
+          }
+        ],
+        "controles": [
+          "fiche_complete",
+          "marge_prevue",
+          "criteres_prets"
+        ],
+        "approbation": true,
+        "accepte": "la fiche est complète, le taux de marge prévu atteint le seuil et Otto a écrit ses cas réservés avant la réalisation"
+      },
+      {
+        "id": "realisation",
+        "titre": "Réalisation",
+        "poste": "leo",
+        "livrables": [
+          {
+            "fichier": "03-guide.md",
+            "poste": "leo",
+            "sections": [
+              "Script et storyboard",
+              "Entretien"
+            ]
+          }
+        ],
+        "controles": [
+          "solution_presente"
+        ],
+        "approbation": false,
+        "accepte": "la production complète est dans solution/"
+      },
+      {
+        "id": "controle",
+        "titre": "Contrôle",
+        "poste": "otto",
+        "livrables": [
+          {
+            "fichier": "04-verdict.md",
+            "poste": "otto",
+            "sections": [
+              "Verdict",
+              "Preuves",
+              "Limites"
+            ]
+          }
+        ],
+        "controles": [
+          "jugement_reussi",
+          "aucun_defaut_bloquant"
+        ],
+        "approbation": false,
+        "accepte": "aucun défaut bloquant ne reste"
+      },
+      {
+        "id": "diffusion",
+        "titre": "Déclinaison pour les réseaux",
+        "poste": "maya",
+        "livrables": [
+          {
+            "fichier": "05-publications.md",
+            "poste": "maya",
+            "sections": [
+              "Publications",
+              "Calendrier proposé"
+            ]
+          }
+        ],
+        "controles": [],
+        "approbation": true,
+        "accepte": "Zaki approuve la série de publications"
+      },
+      {
+        "id": "bilan",
+        "titre": "Bilan et réception",
+        "poste": "ines",
+        "livrables": [
+          {
+            "fichier": "06-bilan.md",
+            "poste": "ines",
+            "sections": [
+              "Gain",
+              "Marge",
+              "Suites à donner"
+            ]
+          }
+        ],
+        "controles": [
+          "couts_saisis"
+        ],
+        "approbation": true,
+        "accepte": "Zaki signe la réception"
+      }
+    ]
+  }
+}

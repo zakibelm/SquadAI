@@ -1,0 +1,10 @@
+# Données des mandats : jamais dans ce dépôt public
+mandats/*
+!mandats/.gitkeep
+coffre/*
+!coffre/.gitkeep
+# Skills de créateurs tiers : installés localement seulement
+.claude/skills/
+.claude/settings.local.json
+.env*
+node_modules/
