@@ -64,6 +64,8 @@ flowchart LR
 | Document | Contenu |
 | --- | --- |
 | [SOP : mener un mandat](docs/sop.md) | Marche à suivre, de l’ouverture au bilan, avec les refus, les blocages et les incidents |
+| [Architecture](docs/architecture.md) | Composants, trajet d’une étape, données, protections, limites et choix techniques |
+| [Plan](docs/plan.md) | Les six prochaines phases, leurs responsables et leurs critères de sortie |
 | [Mode d’emploi](docs/utilisation.md) | Parler à Camille, approuver, ouvrir un outil, installer les skills, limites |
 | [Essai du 1er janvier 2027](docs/essai-2027-01-01.md) | Mandat fictif mené de bout en bout : ce qu’il prouve et ne prouve pas |
 | [Équipe et fiches de poste](docs/equipe.md) | Organigramme, rôle, livrables, skills et limites de chaque poste, ordre d’activation |
@@ -73,10 +75,7 @@ flowchart LR
 
 ## Prochaines étapes
 
-1. Ouvrir le dépôt sur l’ordinateur de Zaki et mener un premier mandat fictif avec Camille.
-2. Fixer les valeurs manquantes de la [fiche du mandat pilote](docs/pilote.md) et l’approuver.
-3. Faire le contrôle initial de l’infrastructure, exigé avant tout mandat réel.
-4. Mener le pilote à l’interne, puis un premier mandat avec un client payant.
+Lancer un premier mandat fictif avec Camille sur l’ordinateur de Zaki. La suite, jusqu’au premier client payant, est dans le [plan](docs/plan.md).
 
 Le skill de diagnostic des opérations, propre à Z12, reste à créer.
 
