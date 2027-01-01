@@ -2,7 +2,7 @@
 
 [← Retour au README](../README.md)
 
-Onze postes, dont trois forment le noyau du pilote : Victor vend, Nadia réalise, Otto contrôle. Ce sont des fiches de poste : aucun agent n’est encore créé.
+Onze postes, dont trois forment le noyau du pilote : Victor vend, Nadia réalise, Otto contrôle. Chaque poste existe comme agent dans [`.claude/agents/`](../.claude/agents), dont le texte fait foi pour la méthode.
 
 ## Organigramme
 

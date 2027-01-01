@@ -15,7 +15,7 @@ node --test
 claude --agent camille
 ```
 
-La conversation s’ouvre avec Camille. Dis-lui ce que tu veux, par exemple : « Ouvre un mandat fictif pour suivre les demandes que Z12 reçoit. » Le [mode d’emploi](docs/utilisation.md) explique la suite.
+La conversation s’ouvre avec Camille. Dis-lui ce que tu veux, par exemple : « Ouvre un mandat fictif pour suivre les demandes que Z12 reçoit. » Suis ensuite le [SOP](docs/sop.md), étape par étape.
 
 ## Le principe
 
@@ -63,7 +63,8 @@ flowchart LR
 
 | Document | Contenu |
 | --- | --- |
-| [Mode d’emploi](docs/utilisation.md) | Parler à Camille, approuver, ouvrir un outil, dépanner |
+| [SOP : mener un mandat](docs/sop.md) | Marche à suivre, de l’ouverture au bilan, avec les refus, les blocages et les incidents |
+| [Mode d’emploi](docs/utilisation.md) | Parler à Camille, approuver, ouvrir un outil, installer les skills, limites |
 | [Essai du 1er janvier 2027](docs/essai-2027-01-01.md) | Mandat fictif mené de bout en bout : ce qu’il prouve et ne prouve pas |
 | [Équipe et fiches de poste](docs/equipe.md) | Organigramme, rôle, livrables, skills et limites de chaque poste, ordre d’activation |
 | [Fonctionnement](docs/fonctionnement.md) | Passages entre postes, preuves exigées, autorisations, rentabilité, règles communes |

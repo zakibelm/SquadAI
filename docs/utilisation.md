@@ -2,6 +2,8 @@
 
 [← Retour au README](../README.md)
 
+Pour mener un mandat pas à pas, suis le [SOP](sop.md). Cette page explique comment l’outil fonctionne.
+
 ## Parler à Camille
 
 Lance `claude --agent camille` dans le dossier du dépôt et écris ta demande en langage courant. Camille choisit la réponse la plus légère : elle répond elle-même, confie une petite tâche à un poste, ou ouvre un mandat.
