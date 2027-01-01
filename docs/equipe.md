@@ -2,13 +2,13 @@
 
 [← Retour au README](../README.md)
 
-Onze postes, dont trois forment le noyau du pilote : Victor vend, Nadia réalise, Otto contrôle. Ce sont des fiches de poste : aucun agent n’est encore créé.
+Onze postes, dont trois forment le noyau du pilote : Victor vend, Nadia réalise, Otto contrôle. Chaque poste existe comme agent dans [`.claude/agents/`](../.claude/agents), dont le texte fait foi pour la méthode.
 
 ## Organigramme
 
 ```mermaid
 flowchart TD
-  Z["Zaki : décide et approuve"] --> C["Camille : coordination<br/>(rôle tenu par Zaki au départ)"]
+  Z["Zaki : décide et approuve"] --> C["Camille : orchestration"]
   C --> CL["Pôle Clients"]
   C --> ME["Pôle Média"]
   C --> TE["Pôle Technique"]
@@ -40,9 +40,9 @@ flowchart TD
 
 ## Fiches de poste
 
-### Camille, coordination
+### Camille, orchestration
 
-Cadre les demandes, les confie au bon poste, tient le registre des mandats et assemble la livraison finale. Zaki tient ce rôle pendant le pilote.
+Cadre les demandes, les confie au bon poste, tient le registre des mandats et assemble la livraison finale. Elle est la seule à confier du travail.
 
 - **Livre :** plan de la semaine, suivi des tâches, dossiers et règles à jour.
 - **Skills :** jeff-assistant-cowork, sabrina-cowork-code, jeff-google-ia.
@@ -146,7 +146,7 @@ Un poste devient permanent quand un mandat réel l’occupe chaque semaine. Avan
 1. **Contrôle initial.** Hugo vérifie les serveurs, les sauvegardes et les accès existants.
 2. **Mandat pilote.** Victor, Nadia et Otto forment le noyau. Clara, Inès et Hugo interviennent aux étapes prévues. Iris et Léo restent sur Le Brief IA tant que l’émission est utile.
 3. **Après un pilote réussi.** Le noyau refait le parcours avec un premier client payant. Sam ou Clara le rejoint selon l’offre vendue, et Maya quand les épisodes sortent régulièrement.
-4. **Camille.** Un orchestrateur prend le relais quand la coordination demande trop de temps.
+4. **Camille.** Elle orchestre dès le départ, et Zaki garde les approbations.
 
 Aucun nouveau poste n’est ajouté avant la fin du pilote.
 

@@ -85,4 +85,4 @@ Inès calcule la marge de toutes les offres, avant le prix, à la livraison et 3
 
 ## Un seul orchestrateur
 
-Pendant le pilote, Zaki coordonne et un registre unique des mandats fait foi : état, responsable, prochaine étape, preuves. Camille est la fiche de poste du futur orchestrateur, pas un système de plus.
+Camille orchestre, et elle est la seule à confier du travail. Un registre unique des mandats fait foi : état, responsable, prochaine étape, preuves. Le moteur `z12.mjs` est le seul à l’écrire et refuse un passage si une preuve manque. Zaki garde les approbations.
