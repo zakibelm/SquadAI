@@ -113,8 +113,15 @@ function afficher() {
   afficherDemandes(); afficherFil(); afficherActifs(); afficherMandat();
   if (page === 'equipe') poser('equipe', Object.entries(EQUIPE).map(([id, [n, r, a, t]]) => { const actif = etat.camille.postes.find((p) => p.poste === id); return `<article class="panel team-card"><div class="row"><div class="role-icon">${esc(a)}</div><div><h3>${esc(n)}</h3><div class="role">${esc(r)}</div></div></div>${etiquette(actif || (id === 'camille' && etat.camille.occupee) ? 'Au travail' : 'Disponible', actif ? 'good' : '')}<p>${esc(t)}</p>${actif ? `<p class="note">${esc(actif.tache)}</p>` : ''}</article>`; }).join(''));
   if (page === 'dossier') poser('dossier', detail ? `<h2>${esc(detail.titre)}</h2><ul class="liste">${detail.fichiers.map((f) => `<li><div>${esc(f)}</div><button data-fichier="${esc(f)}">Ouvrir</button></li>`).join('') || '<li class="muted">Aucun fichier.</li>'}</ul>` : '<p class="muted">Aucun mandat ouvert.</p>');
+  if (page === 'studio') afficherStudio();
   if (page === 'journal') poser('journal', detail?.journal.slice().reverse().map((e) => `<li><span class="bullet"></span><div><time>${esc(jour(e.date))}</time><b>${esc(e.par ?? (e.poste ? qui(e.poste)[0] : 'Moteur'))}</b><br>${esc([e.action, e.etape, e.motif ?? e.note, e.lot && `${e.lot} ${e.reussis}/${e.total}`].filter(Boolean).join(' · '))}</div></li>`).join('') || '<li class="muted">Aucun événement.</li>');
   if (page === 'ajouts') afficherAjouts();
+}
+
+function afficherStudio() {
+  const src = (p, f) => esc(`/api/studio?nom=${encodeURIComponent(p.nom)}&fichier=${encodeURIComponent(f.nom)}&v=${f.date}`);
+  const vue = (p, f) => (f.type.startsWith('video') ? `<video controls playsinline preload="metadata" src="${src(p, f)}"></video>` : f.type.startsWith('audio') ? `<audio controls preload="none" src="${src(p, f)}"></audio>` : `<img loading="lazy" alt="${esc(f.nom)}" src="${src(p, f)}">`);
+  poser('studio', etat.studio.filter((p) => p.fichiers.length).map((p) => `<article class="panel studio"><h3>${esc(p.nom)}</h3>${p.fichiers.map((f) => `<figure>${vue(p, f)}<figcaption>${esc(f.nom)} · ${esc(jour(f.date))}</figcaption></figure>`).join('')}</article>`).join('') || '<p class="muted">Aucune vidéo. Demande à Camille, par exemple : « Studio : une vidéo verticale de 15 secondes sur… »</p>');
 }
 
 function afficherFil() {
@@ -225,7 +232,7 @@ const ACTIONS = {
 };
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
-  if (d.page) { page = d.page; for (const p of ['mandat', 'equipe', 'dossier', 'journal', 'ajouts']) $(`page-${p}`).classList.toggle('hidden', p !== page); document.querySelectorAll('.nav button').forEach((x) => x.setAttribute('aria-current', x.dataset.page === page ? 'page' : 'false')); if (page === 'ajouts') essayer(chargerAjouts); afficher(); }
+  if (d.page) { page = d.page; for (const p of ['mandat', 'equipe', 'dossier', 'studio', 'journal', 'ajouts']) $(`page-${p}`).classList.toggle('hidden', p !== page); document.querySelectorAll('.nav button').forEach((x) => x.setAttribute('aria-current', x.dataset.page === page ? 'page' : 'false')); if (page === 'ajouts') essayer(chargerAjouts); afficher(); }
   else if (d.etape !== undefined) { vue = Number(d.etape) === detail.etape ? null : Number(d.etape); afficher(); }
   else if (d.fichier) essayer(() => ouvrirFichier(b.closest('.demande')?.dataset.mandat || choisi, d.fichier), b);
   else if (d.installer) essayer(() => examiner({ type: 'plugin-ajouter', id: d.installer }), b);

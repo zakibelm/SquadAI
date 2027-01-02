@@ -7,7 +7,7 @@ version=${1:?Donne le commit complet à installer}
 [[ $EUID -eq 0 ]] || { echo "À lancer en root."; exit 1; }
 cible=/usr/local/lib/squad/atelier site=/etc/nginx/sites-available/squadai.z12.agency
 copie=/root/atelier-avant-$(date +%Y%m%d-%H%M%S); mkdir -m 700 "$copie"
-id squad >/dev/null; [[ -d /home/squad/SquadAI/mandats ]]; runuser -u squad -- env HOME=/home/squad sh -c 'cd && claude --version'
+id squad >/dev/null; [[ -d /home/squad/SquadAI/mandats ]]; runuser -u squad -- mkdir -p /home/squad/SquadAI/studio; runuser -u squad -- env HOME=/home/squad sh -c 'cd && claude --version'
 
 neuf=$(mktemp -d /usr/local/lib/squad/.atelier.XXXXXX); trap 'rm -rf "$neuf"' EXIT
 git -C "$neuf" init -q; git -C "$neuf" fetch -q --depth 1 https://github.com/zakibelm/SquadAI.git "$version"; git -C "$neuf" checkout -q FETCH_HEAD
@@ -18,7 +18,7 @@ mv "$neuf" "$cible"; trap - EXIT
 install -d -m 755 /etc/squad-atelier
 [[ -f /etc/squad-atelier/appareils.json ]] || echo '[]' > /etc/squad-atelier/appareils.json
 chmod 644 /etc/squad-atelier/appareils.json
-install -m 644 "$cible"/atelier/deploiement/squad-atelier.{socket,service} /etc/systemd/system/
+install -m 644 "$cible"/atelier/deploiement/squad-atelier.{socket,service} "$cible"/atelier/deploiement/squad-media.socket "$cible"/atelier/deploiement/squad-media@.service /etc/systemd/system/
 # Reprend aussi les dossiers masqués propres à ce serveur, déjà listés pour Camille.
 mkdir -p /etc/systemd/system/squad-atelier.service.d
 { echo '[Service]'; grep '^InaccessiblePaths=' /etc/systemd/system/squad-camille.service; } > /etc/systemd/system/squad-atelier.service.d/serveur.conf
@@ -28,7 +28,7 @@ ATELIER_DOSSIER=/var/lib/squad-atelier ATELIER_APPAREILS=/etc/squad-atelier/appa
 F
 chmod 755 /usr/local/sbin/squad-appareil
 install -m 755 "$cible"/atelier/deploiement/squad-n8n.sh /usr/local/sbin/squad-n8n
-systemctl daemon-reload; systemctl enable -q --now squad-atelier.socket; systemctl restart squad-atelier.service
+systemctl daemon-reload; systemctl enable -q --now squad-atelier.socket squad-media.socket; systemctl restart squad-atelier.service
 sleep 2; systemctl is-active squad-atelier.service
 code=$(curl -s -o /dev/null -w '%{http_code}' --unix-socket /run/squad-atelier.sock http://atelier/api/etat); [[ $code == 401 ]] || { echo "L'atelier répond $code au lieu de 401 : nginx n'est pas modifié."; exit 1; }
 

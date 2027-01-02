@@ -8,6 +8,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { MANDATS, RACINE, Refus, SOURCE, empreinteFichier, listerFichiers, refuser } from '../moteur/commun.mjs';
 import * as M from '../moteur/mandat.mjs';
+import * as S from '../moteur/studio.mjs';
 import { Ajouts } from './ajouts.mjs';
 import { Camille } from './camille.mjs';
 import { Defis, clePublique, codeAppareil, lireAppareils, verifierSignature } from './signature.mjs';
@@ -31,11 +32,11 @@ export function creerServeur({ origine, dossier, appareils, claude = 'claude', e
   const resumer = (m) => ({ id: m.id, titre: m.titre, type: m.type, mode: m.mode, statut: m.statut, motif: m.motif, etape: m.etape, etapes: M.parcours(m).etapes.map((e) => ({ id: e.id, titre: e.titre, poste: e.poste, approbation: e.approbation })), cree: m.cree });
   const etatComplet = () => ({
     camille: { ...camille.etat(), demandes: camille.etat().demandes.map(decrire) },
-    mandats: M.lister().map(resumer).sort((a, b) => b.cree.localeCompare(a.cree)), douteux: M.douteux(), revision: revisionMandats(),
+    mandats: M.lister().map(resumer).sort((a, b) => b.cree.localeCompare(a.cree)), douteux: M.douteux(), studio: S.lister(), revision: revisionMandats(),
   });
   const revisionMandats = () => empreinte((fs.existsSync(MANDATS) ? fs.readdirSync(MANDATS) : []).filter((d) => !d.startsWith('.')).flatMap((d) => {
     try { return listerFichiers(path.join(MANDATS, d)).map((f) => { const s = fs.statSync(path.join(MANDATS, d, f)); return `${d}/${f}:${s.size}:${s.mtimeMs}`; }); } catch { return [d]; }
-  }).join('\n'));
+  }).concat(JSON.stringify(S.lister())).join('\n'));
   let minuterie = null;
   const diffuser = () => { minuterie ??= setTimeout(() => { minuterie = null; if (!flux.size) return; const t = `data: ${JSON.stringify(etatComplet())}\n\n`; for (const r of flux) r.write(t); }, 120); };
   camille.on('change', diffuser);
@@ -183,11 +184,21 @@ export function creerServeur({ origine, dossier, appareils, claude = 'claude', e
     q.on('error', echec);
   });
 
+  // Le lecteur du navigateur demande la vidéo par morceaux.
+  const envoyerMedia = (q, r, { chemin, type }) => {
+    const taille = fs.statSync(chemin).size, m = String(q.headers.range ?? '').match(/^bytes=(\d*)-(\d*)$/);
+    let debut = 0, fin = taille - 1;
+    if (m && (m[1] || m[2])) { debut = m[1] ? Number(m[1]) : Math.max(0, taille - Number(m[2])); if (m[1] && m[2]) fin = Math.min(fin, Number(m[2])); }
+    if (debut > fin) { r.writeHead(416, { 'Content-Range': `bytes */${taille}` }); return r.end(); }
+    r.writeHead(m ? 206 : 200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': fin - debut + 1, ...(m ? { 'Content-Range': `bytes ${debut}-${fin}/${taille}` } : {}) });
+    const f = fs.createReadStream(chemin, { start: debut, end: fin }); f.on('error', () => r.destroy()); r.on('close', () => f.destroy()); return f.pipe(r);
+  };
+
   const serveur = http.createServer(async (q, r) => {
     const url = new URL(q.url, 'http://atelier'), cle = `${q.method} ${url.pathname}`;
     const rendre = (code, x) => { if (!r.headersSent) r.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); r.end(JSON.stringify(x)); };
     r.setHeader('Cache-Control', 'no-store'); r.setHeader('X-Content-Type-Options', 'nosniff'); r.setHeader('Referrer-Policy', 'no-referrer');
-    r.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    r.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
     try {
       if (q.method === 'GET' && Object.hasOwn(FICHIERS, url.pathname)) {
         const [nom, type] = FICHIERS[url.pathname];
@@ -202,6 +213,7 @@ export function creerServeur({ origine, dossier, appareils, claude = 'claude', e
         r.jeton = jetonRecu; flux.add(r); q.on('close', () => flux.delete(r));
         return r.write(`data: ${JSON.stringify(etatComplet())}\n\n`);
       }
+      if (cle === 'GET /api/studio') return envoyerMedia(q, r, S.media(url.searchParams.get('nom'), url.searchParams.get('fichier')));
       const route = ouverte ? OUVERTES[cle] : Object.hasOwn(FERMEES, cle) ? FERMEES[cle] : null;
       if (!route) return rendre(404, { erreur: 'Adresse inconnue.' });
       const corps = q.method === 'GET' ? {} : await lireCorps(q, cle === 'POST /api/ajouts/preparer' ? 28 * MO : 128 * 1024);

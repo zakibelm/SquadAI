@@ -116,6 +116,17 @@ test('atelier : lecture limitée aux fichiers du mandat', async () => {
   assert.equal((await api('fichier?id=../coffre/a1&nom=reserves.json')).http, 400);
 });
 
+test('atelier : une vidéo du studio se lit par morceaux, connecté seulement', async () => {
+  ecrire('studio/reel/final.mp4', '0123456789');
+  const lire = (h = {}, c = biscuit) => fetch(`${base}/api/studio?nom=reel&fichier=final.mp4`, { headers: { cookie: c, ...h } });
+  assert.equal((await lire({}, '')).status, 401);
+  const tout = await lire(); assert.equal(tout.status, 200); assert.equal(tout.headers.get('content-type'), 'video/mp4'); assert.equal(await tout.text(), '0123456789');
+  for (const [r, v] of [['bytes=2-4', '234'], ['bytes=7-', '789'], ['bytes=-2', '89'], ['bytes=5-99', '56789']]) { const x = await lire({ range: r }); assert.equal(x.status, 206); assert.equal(await x.text(), v, r); }
+  assert.equal((await lire({ range: 'bytes=50-' })).status, 416);
+  assert.equal((await api('studio?nom=..&fichier=appareils.json')).http, 400);
+  assert.equal((await api('etat')).studio[0].nom, 'reel');
+});
+
 test('atelier : arrêter agit tout de suite, même avec un motif piégé', async () => {
   const r = await api('arreter', { id: 'a1', motif: '--poste otto' });
   assert.equal(r.http, 200); assert.equal((await api('mandat?id=a1')).statut, 'bloqué');

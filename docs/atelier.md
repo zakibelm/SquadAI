@@ -77,7 +77,13 @@ Le jeton est dans `/etc/squad-atelier/connecteurs.json`, lisible par root et le 
 | `media python script.py` | MoviePy, librosa | Variantes en lot, tempo |
 | `media essai` | Toute la chaîne | Fabrique une vidéo de 6 secondes |
 
-Les modèles de génération d'images, de vidéo et d'avatar demandent une carte graphique : ils ne sont pas installés. Les agents n'ont pas encore accès à `media`.
+Les modèles de génération d'images, de vidéo et d'avatar demandent une carte graphique : ils ne sont pas installés.
+
+### Studio de Léo
+
+Léo écrit ses textes et ses pages dans `studio/<nom>/`, puis demande le rendu avec `node z12.mjs studio <nom> <action>`. La demande passe par `/run/squad-media.sock` à un service à part (`squad-media@.service`) : aucun réseau, seul le dossier `studio/` visible, 8 Go et 30 minutes au plus. Ses actions ont une forme fixe, donc elles ne demandent pas ta signature. Les vidéos se regardent dans l'onglet **Studio**.
+
+Deux skills l'accompagnent, `studio-video` et `contenu-social`. `installer-skills-media.sh` les assemble : notre consigne, plus des annexes de texte de cinq projets libres à un commit fixe. Leurs scripts et leurs consignes d'envoi de statistiques ou de promotion ne sont pas repris.
 
 ## À savoir
 

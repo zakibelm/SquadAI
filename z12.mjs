@@ -7,6 +7,7 @@ import { MANDATS, POSTES, RACINE, Refus, empreinteDossier, lireJson, listerFichi
 import * as M from './moteur/mandat.mjs';
 import { mesurer } from './moteur/finance.mjs';
 import { installer, verifier } from './moteur/skills.mjs';
+import { ACTIONS, lister as listerStudio, produire } from './moteur/studio.mjs';
 
 const AIDE = `Équipe Z12. Usage : node z12.mjs <commande>
 
@@ -31,6 +32,8 @@ Avancer
   arreter <id> --motif "..." --poste P      arrêt immédiat, permis à tous
 Décisions de Zaki
   approuver <id> | refuser <id> --motif "..." | reprendre <id> | sceller <id>
+Studio vidéo (Léo)
+${Object.entries(ACTIONS).map(([a, x]) => `  studio <nom> ${a} ${x.forme}`.trimEnd()).join('\n')}
 Skills
   skills installer <dossier ou zip> | skills verifier`;
 
@@ -39,7 +42,7 @@ const { values: o, positionals } = lireOptions({
   allowPositionals: true,
   options: Object.fromEntries(['titre', 'type', 'mode', 'poste', 'lot', 'fichier', 'defaut', 'preuve', 'vers', 'motif', 'categorie', 'heures', 'montant', 'etiquette', 'note', 'debut', 'fin', 'taux', 'feries'].map((k) => [k, { type: 'string' }])),
 });
-const [commande, id, suite] = positionals;
+const [commande, id, suite, ...reste] = positionals;
 const poste = () => (POSTES.includes(o.poste) ? o.poste : refuser(`--poste requis : ${POSTES.join(', ')}`));
 const nombreOpt = (v) => (v === undefined ? undefined : Number(String(v).replace(',', '.')));
 
@@ -136,6 +139,7 @@ const COMMANDES = {
   reprendre: () => M.reprendre(id),
   sceller: () => M.sceller(id),
   bilan: () => JSON.stringify(M.bilan(M.charger(id)), null, 2),
+  studio: () => (id ? produire(id, suite, reste) : listerStudio().map((p) => `studio/${p.nom} : ${p.fichiers.map((f) => f.nom).join(', ') || 'aucun média'}`).join('\n') || 'Studio vide.'),
   skills: () => {
     if (id === 'installer') { const r = installer(suite); return `${r.installes.length} skills installés dans ${path.relative(RACINE, path.join(RACINE, '.claude', 'skills'))}.${r.ecartes.length ? `\nÉcartés :\n- ${r.ecartes.join('\n- ')}` : ''}`; }
     if (id === 'verifier') { const v = verifier(); return ['conforme', 'modifié', 'absent'].map((s) => { const l = v.filter((x) => x.etat === s); return `${s} : ${l.length}${s !== 'conforme' && l.length ? ` (${l.map((x) => x.nom).join(', ')})` : ''}`; }).join('\n'); }
@@ -148,9 +152,9 @@ const MODIFIE = ['passer', 'defaut', 'fermer-defaut', 'retour', 'cout', 'arreter
 
 try {
   const lancer = COMMANDES[commande];
-  console.log(!Object.hasOwn(COMMANDES, commande ?? '') ? AIDE : MODIFIE.includes(commande) && /^[a-z0-9-]+$/.test(id ?? '') ? verrouiller(id, lancer) : lancer());
+  console.log(!Object.hasOwn(COMMANDES, commande ?? '') ? AIDE : MODIFIE.includes(commande) && /^[a-z0-9-]+$/.test(id ?? '') ? verrouiller(id, lancer) : await lancer());
   if (commande && !Object.hasOwn(COMMANDES, commande) && commande !== 'aide') process.exitCode = 1;
 } catch (e) {
-  if (!(e instanceof Refus)) throw e;
+  if (!(e instanceof Refus) && !e.attendu) throw e;
   console.error(e.message); process.exitCode = 1;
 }

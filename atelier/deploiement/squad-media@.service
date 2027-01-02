@@ -1,0 +1,29 @@
+[Unit]
+Description=Studio video de Squad : une demande, sans reseau
+CollectMode=inactive-or-failed
+[Service]
+User=squad
+Group=squad
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+Environment=HOME=/tmp LANG=C.UTF-8 Z12_RACINE=/home/squad/SquadAI
+ExecStart=/usr/bin/env node /usr/local/lib/squad/atelier/outils/media/service.mjs
+RuntimeMaxSec=30min
+# Aucun reseau, et seul le dossier studio est visible dans /home.
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindPaths=/home/squad/SquadAI/studio
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+InaccessiblePaths=-/opt -/docker -/srv -/media -/var/www -/var/lib/docker -/var/backups -/var/log -/var/lib/squad-atelier -/etc/squad-atelier -/etc/nginx -/etc/letsencrypt -/run/docker.sock -/run/containerd -/run/squad-atelier.sock
+MemoryMax=8G
+TasksMax=1024
+CPUQuota=600%
+CPUWeight=30
