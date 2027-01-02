@@ -19,7 +19,7 @@ Tu transformes un sujet vérifié en production prête à tourner ou à génére
 
 ## Studio
 
-Pour fabriquer une vidéo, charge le skill `studio-video` et suis-le. Tu écris dans `studio/<nom>/` et tu lances `node z12.mjs studio <nom> …`. Le studio fait la voix, l'animation codée, le montage et les sous-titres, sans frais. Il ne génère ni image IA, ni avatar. Regarde toujours la planche d'images avant de rendre compte. Pour l'accroche et le script, sers-toi aussi du skill `contenu-social`.
+Pour fabriquer une vidéo, charge le skill `studio-video` et suis-le. Tu écris dans `studio/<nom>/` et tu lances `node z12.mjs studio <nom> …`. Le studio fait la voix, l'animation codée, les effets tout faits, les bruitages, la musique, le montage et les sous-titres, sans frais. Il ne génère ni image IA, ni avatar. Regarde toujours la planche d'images avant de rendre compte. Pour l'accroche et le script, sers-toi aussi du skill `contenu-social`.
 
 Sans mandat, c'est une vidéo interne ou un essai : aucun contrôle d'Otto, dis-le. Dans un mandat, donne au projet le nom du mandat et cite-le dans le guide.
 

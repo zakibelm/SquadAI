@@ -9,7 +9,7 @@ export const PORTE = process.env.STUDIO_PORTE ?? '/run/squad-media.sock';
 export const TEXTES = /\.(html|css|js|json|txt|md|svg|srt|vtt|ass)$/i;
 export const MEDIAS = { mp4: 'video/mp4', webm: 'video/webm', wav: 'audio/wav', mp3: 'audio/mpeg', png: 'image/png', jpg: 'image/jpeg' };
 const NOM = /^[a-z0-9][a-z0-9-]{0,59}$/, son = 'wav|mp3', film = 'mp4|webm|mov';
-const f = (ext) => new RegExp(`^[\\w][\\w-]*\\.(?:${ext})$`, 'i'), LANGUE = /^(?:fr|ar|en|es)$/;
+const f = (ext) => new RegExp(`^[\\w][\\w-]*\\.(?:${ext})$`, 'i'), LANGUE = /^(?:fr|ar|en|es)$/, MOTS = /^[a-z0-9]+(?:-[a-z0-9]+){0,9}$/;
 // Chaque action a une forme fixe : rien d'autre n'atteint les outils.
 export const ACTIONS = {
   voix: { forme: '<texte.txt> <sortie.wav> [fr|ar]', regles: [f('txt'), f('wav'), /^(?:fr|ar)$/], facultatif: 1 },
@@ -19,6 +19,13 @@ export const ACTIONS = {
   incruster: { forme: '<vidéo> <sous-titres.srt|ass> <sortie.mp4>', regles: [f(film), f('srt|ass'), f('mp4')], facultatif: 0 },
   couper: { forme: '<vidéo> <sortie.mp4>', regles: [f(film), f('mp4')], facultatif: 0 },
   apercu: { forme: '<vidéo> <planche.png>', regles: [f(film), f('png')], facultatif: 0 },
+  effets: { forme: '<mot-anglais>', regles: [MOTS], facultatif: 0 },
+  effet: { forme: '<nom-de-l-effet>', regles: [MOTS], facultatif: 0 },
+  son: { forme: '<mots-anglais> <sortie.wav>', regles: [MOTS, f('wav')], facultatif: 0 },
+  musique: { forme: '<titre|liste> [sortie.mp3] [secondes]', regles: [MOTS, f('mp3'), /^[1-9]\d{0,2}$/], facultatif: 2 },
+  mixer: { forme: '<vidéo avec voix> <musique.mp3|wav> <sortie.mp4>', regles: [f(film), f(son), f('mp4')], facultatif: 0 },
+  recadrer: { forme: '<vidéo> <sortie.mp4>', regles: [f(film), f('mp4')], facultatif: 0 },
+  analyser: { forme: '<vidéo> <planche.png>', regles: [f(film), f('png')], facultatif: 0 },
 };
 
 export const nomValide = (nom) => NOM.test(nom ?? '');
