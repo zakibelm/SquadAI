@@ -24,6 +24,19 @@ export function lectureSeule(outil) {
   return LECTURE.includes(mots[0]) && !mots.slice(1).some((m) => ACTION.test(m));
 }
 
+// Brouillon n8n : Nadia prépare un workflow non publié sans ouvrir de mandat. Elle n'atteint ni les exécutions, ni un essai, ni une publication.
+const BROUILLON = {
+  libre: ['get_instance_context', 'get_user_preferences', 'search_projects', 'search_workflows', 'get_workflow_details', 'search_nodes', 'get_node_types', 'get_workflow_sdk_reference', 'get_workflow_best_practices', 'list_credentials', 'validate_workflow', 'validate_node_config'],
+  signe: ['create_workflow_from_code', 'update_workflow'],
+};
+function brouillon(poste, outil, mode) {
+  const nom = poste === 'nadia' && outil.startsWith('mcp__n8n__') ? outil.slice(10) : null;
+  if (BROUILLON.libre.includes(nom)) return permis('brouillon n8n : lecture ou validation');
+  if (!BROUILLON.signe.includes(nom)) return null;
+  if (SANS_FENETRE.includes(mode)) return non('Ce mode agirait dans n8n sans rien montrer à Zaki. Il doit repasser en mode normal.');
+  return demander(nom === 'update_workflow' ? 'Nadia veut modifier un workflow n8n, hors mandat. Vérifie que c\'est bien le brouillon voulu.' : 'Nadia veut créer un workflow n8n non publié, hors mandat.');
+}
+
 const CONSTRUCTEURS = ['nadia', 'sam', 'hugo'];
 const norme = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
 // Windows accepte plusieurs noms pour un même fichier : flux « nom::$DATA », nom court « NOM~1 », point ou espace final.
@@ -124,7 +137,7 @@ export function decider(e) {
     return POSTES.includes(i.subagent_type) && i.subagent_type !== 'camille' ? neutre : non(`Choisis un poste de l'équipe : ${POSTES.filter((x) => x !== 'camille').join(', ')}.`);
   }
   if (outil.startsWith('mcp__') && poste) {
-    if (!outilPermis(poste, outil)) return non(`${outil} n'est ouvert à ${poste} par aucune fiche de mandat réel, approuvée et en cours (outils_permis).`);
+    if (!outilPermis(poste, outil)) return brouillon(poste, outil, e.permission_mode) ?? non(`${outil} n'est ouvert à ${poste} par aucune fiche de mandat réel, approuvée et en cours (outils_permis).`);
     if (lectureSeule(outil)) return permis('lecture ouverte par la fiche');
     if (SANS_FENETRE.includes(e.permission_mode)) return non('Ce mode agirait à l\'extérieur sans rien montrer à Zaki. Il doit repasser en mode normal.');
     return demander(`${poste} veut utiliser ${outil}, permis par la fiche. Vérifie le contenu et le destinataire.`);

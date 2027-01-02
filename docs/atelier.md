@@ -47,11 +47,20 @@ Pour essayer en local : `node atelier/serveur.mjs`, puis `http://localhost:8712`
 
 ## Connecter n8n
 
-1. Dans n8n : Settings, Instance-level MCP, active l'accès, puis copie ton jeton d'accès.
+1. Dans n8n : Settings, Instance-level MCP, active l'accès, puis **Connect**, onglet **API key**, et copie le jeton seul. Une clé de la page « n8n API » est refusée (401).
 2. Dans la console du serveur, en root : `squad-n8n connecter`. Colle le jeton : la saisie est masquée. La commande vérifie que n8n répond avant d'enregistrer, puis redémarre l'atelier. Termine ou annule d'abord toute signature en attente.
-3. Demande à Camille un mandat **réel**. Inès inscrit les outils n8n de Nadia dans `outils_permis`, et tu approuves la fiche.
+3. Demande ton workflow à Camille.
 
-Nadia lit alors librement. Chaque validation, création, modification ou essai demande ta signature. Elle n'a aucun outil pour publier, lancer en production ou supprimer : tu publies toi-même dans n8n. `squad-n8n retirer` coupe l'accès ; révoque aussi le jeton dans n8n.
+| | Brouillon n8n | Mandat réel |
+| --- | --- | --- |
+| Pour | Tes besoins internes | Un client |
+| Avant de commencer | Rien | Contrôle initial, cas d'Otto, fiche signée avec les outils dans `outils_permis` |
+| Lire les workflows, valider le code | Libre | Lecture libre, validation signée |
+| Créer, modifier | Ta signature à chaque fois | Ta signature à chaque fois |
+| Essayer, lire les exécutions | Non : tu essaies dans n8n | Oui, essai signé |
+| Contrôle par Otto | Non | Oui |
+
+Nadia n'a aucun outil pour publier, lancer en production ou supprimer : tu publies toi-même dans n8n. `squad-n8n retirer` coupe l'accès ; révoque aussi le jeton dans n8n.
 
 Le jeton est dans `/etc/squad-atelier/connecteurs.json`, lisible par root et le compte `squad`. Un programme lancé par un agent pourrait donc le lire et agir sans passer par le garde-fou : lis chaque commande avant de signer.
 

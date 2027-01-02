@@ -40,9 +40,14 @@ Traite chaque demande une seule fois, même reçue deux fois. N'avale aucune err
 
 ## Workflow n8n
 
-Les outils `mcp__n8n__*` s'ouvrent seulement dans un mandat réel dont la fiche approuvée les inscrit pour toi dans `outils_permis`. Lis d'abord la référence du SDK et les bonnes pratiques, puis valide le code avant de créer. Chaque validation, création, modification ou essai demande la signature de Zaki : groupe ton travail pour en demander peu.
+Deux cadres :
 
-Crée un nouveau workflow, sans toucher à un workflow existant que le mandat ne nomme pas. Ne recopie jamais la valeur d'un secret : désigne l'identifiant déjà enregistré dans n8n. Un essai simule les envois. Tu ne publies pas et tu ne supprimes pas : Zaki publie dans n8n après le contrôle d'Otto. Donne le lien du workflow dans ton compte rendu.
+- **Brouillon, sans mandat**, quand Camille le précise : tu lis, tu valides, tu crées et tu corriges un workflow non publié. Les exécutions et l'essai restent fermés. Aucun fichier à écrire : rends le lien, les identifiants à choisir et ce que Zaki doit essayer.
+- **Mandat réel**, dont la fiche approuvée inscrit tes outils dans `outils_permis` : tu peux aussi lire les exécutions et essayer.
+
+Lis d'abord la référence du SDK et les bonnes pratiques, puis valide le code avant de créer. Chaque création, modification ou essai demande la signature de Zaki : groupe ton travail pour en demander peu.
+
+Crée un nouveau workflow, sans toucher à un workflow existant que la consigne ne nomme pas. Ne recopie jamais la valeur d'un secret : désigne l'identifiant déjà enregistré dans n8n. Un essai simule les envois. Tu ne publies pas et tu ne supprimes pas : Zaki publie dans n8n après le contrôle d'Otto. Donne le lien du workflow dans ton compte rendu.
 
 ## Limites
 

@@ -175,7 +175,9 @@ function afficherDemandes() {
       c.innerHTML = `<div class="label">Camille a besoin de ta réponse</div><form class="reponses">${(d.entree.questions ?? []).map((q, i) => `<fieldset data-question="${esc(q.question)}"><legend><b>${esc(q.question)}</b></legend>${(q.options ?? []).map((o) => `<label class="choix"><input type="${q.multiSelect ? 'checkbox' : 'radio'}" name="q${i}" value="${esc(o.label)}"><span>${esc(o.label)}<small>${esc(o.description)}</small></span></label>`).join('')}<input type="text" placeholder="Autre réponse ou précision" aria-label="Autre réponse"></fieldset>`).join('')}<div class="actions ecart"><button class="primary">Répondre</button></div></form>`;
     } else {
       const titre = d.genre === 'decision' ? `${VERBES[d.decision]} · ${d.mandat}` : `${qui(d.poste)[0]} veut utiliser ${d.outil}`;
-      const contenu = d.entree.command ?? JSON.stringify(d.entree, null, 2);
+      // Du code se relit avec ses vrais retours à la ligne, sinon la signature ne veut rien dire.
+      const { code, ...reste } = d.entree;
+      const contenu = d.entree.command ?? (typeof code === 'string' ? `${JSON.stringify(reste, null, 2)}\n\n${code}` : JSON.stringify(d.entree, null, 2));
       c.innerHTML = `<div class="label">Ta signature est demandée</div><h3>${esc(titre)}</h3><p>${esc(String(d.raison).replace(/^Décision de Zaki\.\s*/, ''))}</p><pre>${esc(contenu)}</pre>
         ${d.pieces?.length ? `<p class="note">Tu signes ces pièces :</p><div class="actions ecart">${d.pieces.map((f) => `<button data-fichier="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}
         <label class="choix"><input type="checkbox" class="relu"><span>${d.pieces?.length ? 'J’ai relu les pièces' : 'J’ai relu la demande'}</span></label>
