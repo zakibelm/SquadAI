@@ -3,6 +3,8 @@ mandats/*
 !mandats/.gitkeep
 coffre/*
 !coffre/.gitkeep
+studio/*
+!studio/.gitkeep
 # Skills de créateurs tiers : installés localement seulement
 .claude/skills/
 .claude/settings.local.json

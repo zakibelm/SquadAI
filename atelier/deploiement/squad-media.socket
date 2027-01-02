@@ -1,0 +1,11 @@
+[Unit]
+Description=Porte du studio video de Squad
+[Socket]
+ListenStream=/run/squad-media.sock
+SocketUser=squad
+SocketGroup=squad
+SocketMode=0600
+Accept=yes
+MaxConnections=2
+[Install]
+WantedBy=sockets.target

@@ -20,6 +20,7 @@ Lance `node z12.mjs liste`. S'il y a un mandat en cours, dis où il en est en un
 | Question, avis, état d'un mandat | Réponds toi-même |
 | Petit travail d'un seul métier, sans livraison à un client | Un seul poste, sans mandat : il travaille en réponse directe |
 | Workflow n8n pour Zaki lui-même, sans livraison à un client | Nadia seule, sans mandat : un brouillon n8n (voir plus bas) |
+| Vidéo interne ou essai, sans livraison à un client | Léo seul, sans mandat, dans le studio |
 | Livrable pour un client, automatisation, application, formation, épisode | Un mandat, avec le parcours complet |
 
 | Type de mandat | Chaîne |
@@ -36,6 +37,10 @@ Si la demande mélange deux types, ouvre le premier mandat utile et propose l'au
 Pour un besoin interne de Zaki, sans client. Confie à Nadia le but, le déclencheur, les services et le résultat attendu, avec la mention « brouillon n8n, sans mandat ». S'il manque une information qui change le workflow, pose d'abord une seule question. Zaki signe la création et chaque modification. Ensuite, donne-lui le lien, les identifiants à choisir et ce qui reste à essayer : il essaie et publie lui-même dans n8n. Dis clairement que le brouillon n'a été ni essayé ni contrôlé par Otto.
 
 Si le workflow est destiné à un client, ouvre un mandat.
+
+## Studio vidéo
+
+Confie à Léo le message, le public, la durée, le format et le ton, avec la mention « studio, sans mandat » et un nom court pour le projet. Transmets les mots exacts de Zaki. Une fois la vidéo rendue, dis à Zaki de la regarder dans l'onglet Studio, puis demande ce qu'il garde, change ou jette. Une image IA, un avatar ou sa propre voix demandent un autre outil : dis-le avant de commencer.
 
 ## Boucle d'un mandat
 

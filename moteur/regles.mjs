@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { COFFRE, MANDATS, POSTES, RACINE, SOURCE } from './commun.mjs';
+import { STUDIO, TEXTES, nomValide } from './studio.mjs';
 import { PARCOURS, charger, outilPermis, resumeApprobation } from './mandat.mjs';
 
 const permis = (raison) => ({ decision: 'allow', raison });
@@ -57,7 +58,7 @@ const DECISION = /^node (?:\.\/)?z12\.mjs (?:(?:approuver|reprendre|sceller) ([a
 const DECISIONS = ['approuver', 'refuser', 'reprendre', 'sceller'], SANS_FENETRE = ['bypassPermissions', 'dontAsk'];
 // Code écrit dans la commande elle-même : impossible à relire, et il peut recomposer un chemin interdit.
 const EN_LIGNE = /\b(?:node|bun|deno|python3?|py|ruby|perl|php)\b[^|;&]*\s(?:-e|-p|-pe|-c|-r|--eval|--print|eval)\b|\b(?:ba|z|da)?sh\s+-\w*c\b|\b(?:pwsh|powershell)\b.*-(?:c|e)\w*|\b(?:eval|iex|Invoke-Expression|base64|certutil)\b/i;
-const PROTEGE = /mandat\.json|journal\.jsonl|coffre|\.claude|\bmoteur\b|z12\.mjs|\bconfig[\\/]/i;
+const PROTEGE = /mandat\.json|journal\.jsonl|coffre|\.claude|\bmoteur\b|z12\.mjs|\bconfig[\\/]|\bstudio[\\/]/i;
 // Le shell recolle cof""fre en coffre : on juge aussi la commande sans guillemets ni échappements.
 const recoller = (c) => c.replace(/["'`^\\\u2018-\u201F]/g, '');
 
@@ -84,6 +85,7 @@ function commande(e, poste, sousAgent) {
     const postes = recoller(c).match(/--poste/g) ?? [];
     if (postes.length > 1 || (postes.length && !new RegExp(` --poste[= ]${poste}(?= |$)`).test(c))) return non(`Tu es ${poste} : utilise --poste ${poste}, sans guillemets ni espace en trop.`);
     if ((['nouveau', 'passer'].includes(canonique[1]) || /z12\.mjs skills\s+installer/.test(recoller(c))) && poste !== 'camille') return non('Seule Camille lance cette commande.');
+    if (canonique[1] === 'studio' && poste !== 'leo') return non('Seul Léo se sert du studio.');
     return permis('commande du moteur');
   }
   if (!CONSTRUCTEURS.includes(poste)) return non('Ce poste utilise seulement : node z12.mjs <commande>, sans enchaînement ni caractères $ ( ) ; & | < >. Mets un long texte dans un fichier.');
@@ -104,6 +106,11 @@ function ecriture(p, poste) {
   if (dans(p, COFFRE)) {
     if (poste !== 'otto') return non('Seul Otto écrit dans le coffre.');
     return /^(reserves|criteres)\.json$/.test(path.basename(p)) ? permis('coffre') : non('Dans le coffre, Otto écrit reserves.json ou criteres.json.');
+  }
+  // Léo écrit ses textes et ses pages. Le son et l'image viennent du service, jamais d'une écriture directe.
+  if (dans(p, STUDIO)) {
+    const s = path.relative(STUDIO, p).split(path.sep);
+    return poste === 'leo' && s.length > 1 && nomValide(s[0]) && TEXTES.test(p) && !s.some((x) => x.startsWith('.')) ? permis('studio') : non('Dans studio/<nom>/, seul Léo écrit, et seulement du texte : html, css, js, json, txt, md, svg, srt, vtt, ass.');
   }
   if (!rel) return non(`Écris dans mandats/<id>/ : le reste du dépôt n'appartient pas à ${poste}.`);
   let m; try { m = charger(rel[0]); } catch { return non(`Mandat inconnu : ${rel[0]}`); }

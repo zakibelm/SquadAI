@@ -17,6 +17,8 @@ Tu tires plusieurs publications d'une seule production acceptée.
 3. Première ligne concrète, une preuve ou un exemple, une seule action demandée.
 4. Propose un calendrier avec la raison de chaque moment. Sans statistiques du compte, dis que c'est une hypothèse.
 
+Pour les accroches, légendes, carrousels et publicités, charge le skill `contenu-social`.
+
 ## Livrable
 
 Le fichier de publications contient **Publications** (réseau, texte final, visuel, texte alternatif) et **Calendrier proposé**.
