@@ -1,12 +1,14 @@
 // Registre des mandats et contrôle des passages. Seul ce module écrit mandat.json.
 import fs from 'node:fs';
 import path from 'node:path';
-import { COFFRE, MANDATS, SOURCE, ecrireJson, empreinteDossier, empreinteFichier, lireJson, listerFichiers, nombre, refuser, sha, texte } from './commun.mjs';
-import { CATEGORIES, ETIQUETTES, MESURES, comparer, coutsReels, depenses, marge, margePrevue } from './finance.mjs';
-import { basculerEchecs, problemesCouverture, problemesEssai } from './essais.mjs';
+import { COFFRE, MANDATS, SOURCE, ecrireJson, empreinteDossier, empreinteFichier, lireJson, listerFichiers, nombre, refuser, sha, texte, verrouiller } from './commun.mjs';
+import { CATEGORIES, ETIQUETTES, MESURES, comparer, coutsReels, depenses, marge, margePrevue, mesurer } from './finance.mjs';
+import { basculerEchecs, executer, problemesCouverture, problemesEssai } from './essais.mjs';
 
 export const PARCOURS = lireJson(path.join(SOURCE, 'config', 'parcours.json'));
 const MAX_RETOURS = 3;
+// En mode réel, 10 réussites sur 10 laisseraient encore passer trop de défauts.
+const minReserves = (m) => (m.mode === 'reel' ? 30 : 10);
 const aujourdhui = () => new Date().toLocaleDateString('en-CA');
 
 export const dossier = (id) => path.join(MANDATS, id);
@@ -15,15 +17,33 @@ const registre = (id) => path.join(dossier(id), 'mandat.json');
 export function charger(id) {
   if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(id ?? '')) refuser('Identifiant de mandat invalide : minuscules, chiffres et tirets.');
   if (!fs.existsSync(registre(id))) refuser(`Mandat inconnu : ${id}`);
+  const sceau = journal(id).findLast((x) => x.registre)?.registre;
+  if (sceau !== empreinteFichier(registre(id))) refuser(`Registre de ${id} modifié hors du moteur, ou créé par une ancienne version. Compare mandat.json au journal, puis Zaki tape : node z12.mjs sceller ${id}`);
   return lireJson(registre(id));
 }
 
-function sauver(m, evenement) {
-  ecrireJson(registre(m.id), m);
-  fs.appendFileSync(path.join(dossier(m.id), 'journal.jsonl'), JSON.stringify({ date: new Date().toISOString(), ...evenement }) + '\n');
+const fichierJournal = (id) => path.join(dossier(id), 'journal.jsonl');
+export const journal = (id) => !fs.existsSync(fichierJournal(id)) ? [] : fs.readFileSync(fichierJournal(id), 'utf8').split('\n').filter(Boolean)
+  .map((l) => { try { return JSON.parse(l); } catch { return refuser(`Journal de ${id} illisible.`); } });
+
+// Chaque ligne du journal porte l'empreinte du registre : une modification à la main se voit.
+function noter(id, evenement) {
+  fs.appendFileSync(fichierJournal(id), JSON.stringify({ date: new Date().toISOString(), ...evenement, registre: empreinteFichier(registre(id)) }) + '\n');
 }
 
-export const lister = () => !fs.existsSync(MANDATS) ? [] : fs.readdirSync(MANDATS).filter((d) => fs.existsSync(registre(d))).map(charger);
+function sauver(m, evenement) { ecrireJson(registre(m.id), m); noter(m.id, evenement); }
+
+export function sceller(id) {
+  if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(id ?? '') || !fs.existsSync(registre(id))) refuser(`Mandat inconnu : ${id}`);
+  lireJson(registre(id)); noter(id, { action: 'registre scellé par Zaki' });
+  return `Registre de ${id} scellé dans son état actuel.`;
+}
+
+const identifiants = () => !fs.existsSync(MANDATS) ? [] : fs.readdirSync(MANDATS).filter((d) => fs.existsSync(registre(d)));
+// Un registre douteux n'ouvre aucun droit et n'empêche pas de lire les autres.
+const essayer = (id) => { try { return { m: charger(id) }; } catch (e) { return { id, erreur: e.message }; } };
+export const lister = () => identifiants().map(essayer).flatMap((x) => x.m ?? []);
+export const douteux = () => identifiants().map(essayer).filter((x) => x.erreur);
 export const parcours = (m) => PARCOURS[m.type];
 export const etape = (m) => parcours(m).etapes[m.etape];
 const indexEtape = (m, idEtape) => { const i = parcours(m).etapes.findIndex((e) => e.id === idEtape); return i < 0 ? refuser(`Étape inconnue : ${idEtape}`) : i; };
@@ -42,12 +62,30 @@ export function creer({ id, titre, type, mode }) {
   return m;
 }
 
+// Joue un lot et garde la trace de chaque essai. Le journal est lisible par tous : pour les cas réservés, des nombres seulement.
+export function essayerSolution(id, lot, poste) {
+  const r = executer(id, lot), rates = r.resultats.filter((x) => !x.reussi);
+  verrouiller(id, () => noter(id, { action: 'essai', poste, lot, reussis: r.reussis, total: r.total, echecs: rates.map((x) => x.categorie), corriges: r.corriges.length, solution: r.solution, cas: r.cas }));
+  return r;
+}
+const casCorriges = (id) => journal(id).filter((x) => x.action === 'essai').reduce((n, x) => n + (x.corriges ?? 0), 0);
+
+// Écrit les mesures calculées à partir d'un relevé, avec de quoi refaire le calcul.
+export function ecrireMesures(id, lot, fichier, parametres) {
+  charger(id);
+  const f = path.join(dossier(id), fichier), r = mesurer(fs.readFileSync(f, 'utf8'), parametres);
+  for (const x of Object.values(r.mesures)) x.origine = 'mesuré';
+  r.source = { fichier, empreinte: empreinteFichier(f), parametres };
+  ecrireJson(path.join(dossier(id), `mesures-${lot}.json`), r);
+  return r;
+}
+
 const ficheVide = (mode) => ({
   objet: null, inclus: [], exclus: [], donnees: null, conservation: null, environnements: mode === 'reel' ? ['test', 'production'] : ['test'],
   actions_permises: [], outils_permis: [], destinataires: [], date_fin: null, budget_depenses: null, taux_horaire: null, prix: null,
   prix_fictif: true, seuil_taux_marge: null, couts_prevus: { heures: null, outils: null, modeles: null, infrastructure: null, autres: null },
   cibles: { delai: 50, oublis: 80, erreurs: 0, temps_humain: 30, cout: 'baisse' },
-  controle_initial: null, arret_immediat: [],
+  arret_immediat: [],
 });
 export const fiche = (m) => lireJson(path.join(dossier(m.id), 'fiche.json'));
 
@@ -56,6 +94,7 @@ function problemesLivrable(m, l) {
   const f = path.join(dossier(m.id), l.fichier);
   if (!fs.existsSync(f)) return [`${l.fichier} : absent (attendu de ${l.poste})`];
   const t = fs.readFileSync(f, 'utf8').replace(/\r/g, '').replace(/’/g, "'");
+  const vus = new Set();
   return l.sections.flatMap((s) => {
     const lignes = t.split('\n');
     const debut = lignes.findIndex((x) => /^#{1,6}\s/.test(x) && x.toLowerCase().includes(s.toLowerCase()));
@@ -64,8 +103,25 @@ function problemesLivrable(m, l) {
     const suite = lignes.slice(debut + 1);
     const fin = suite.findIndex((x) => /^#{1,6}\s/.test(x) && x.match(/^#+/)[0].length <= niveau);
     const corps = suite.slice(0, fin < 0 ? undefined : fin).join(' ').trim();
-    return corps.length < 20 ? [`${l.fichier} : section « ${s} » vide ou trop courte`] : [];
+    if (corps.length < 20) return [`${l.fichier} : section « ${s} » vide ou trop courte`];
+    if (/lorem ipsum|à compléter|\btodo\b|\bxxx+\b/i.test(corps)) return [`${l.fichier} : section « ${s} » contient un texte de remplissage`];
+    if (vus.has(corps)) return [`${l.fichier} : section « ${s} » copie une autre section`];
+    vus.add(corps);
+    return [];
   });
+}
+
+// Une preuve réelle pointe vers un fichier : journal de commande, capture ou export.
+function problemesPreuve(m, nom, k, p, vus) {
+  if (!p || p.reussi !== true || !texte(p.preuve) || !texte(p.date)) return [`${nom} : preuve « ${k} » absente, en échec ou sans date`];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date) || Number.isNaN(Date.parse(p.date)) || p.date > aujourdhui()) return [`${nom} : « ${k} », date invalide ou future (AAAA-MM-JJ)`];
+  if (m.mode !== 'reel') return [];
+  const base = path.join(dossier(m.id), 'preuves'), f = path.resolve(dossier(m.id), String(p.fichier ?? ''));
+  if (!texte(p.fichier) || !f.startsWith(base + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile() || fs.statSync(f).size < 20) return [`${nom} : « ${k} » sans fichier de preuve dans preuves/`];
+  const h = empreinteFichier(f);
+  if (vus.has(h)) return [`${nom} : « ${k} » réutilise le fichier d'une autre preuve`];
+  vus.add(h);
+  return [];
 }
 
 const joursOuvrables = (d) => d.conditions?.jours_ouvrables ?? d.conditions?.jours;
@@ -84,8 +140,26 @@ function problemesMesures(m, nom, jours, demandes) {
   });
   const duree = nom === 'mesures-depart.json' ? joursOuvrables(d) : d.conditions?.jours;
   if (!(duree >= jours)) pb.push(`${nom} : période de ${duree ?? '?'} jours, il en faut ${jours}`);
+  if (m.mode === 'reel') {
+    for (const [k, libelle] of Object.entries(MESURES)) if (d.mesures?.[k]?.origine === 'estimé') pb.push(`${nom} : ${libelle} est estimé, un mandat réel exige une mesure`);
+    pb.push(...problemesSource(m, nom, d));
+  }
   if (!(d.conditions?.demandes >= demandes)) pb.push(`${nom} : ${d.conditions?.demandes ?? '?'} demandes, il en faut ${demandes}`);
   return pb;
+}
+
+// Le moteur refait le calcul : un chiffre qui ne sort pas du relevé est refusé.
+function problemesSource(m, nom, d) {
+  const s = d.source, f = path.resolve(dossier(m.id), String(s?.fichier ?? ''));
+  if (!texte(s?.fichier) || !f.startsWith(dossier(m.id) + path.sep) || !fs.existsSync(f)) return [`${nom} : relevé source absent, utilise la commande mesurer avec --lot`];
+  if (empreinteFichier(f) !== s.empreinte) return [`${nom} : le relevé source a changé, refais la mesure`];
+  const r = mesurer(fs.readFileSync(f, 'utf8'), s.parametres ?? {});
+  const ecarts = Object.keys(MESURES).filter((k) => r.mesures[k].valeur !== d.mesures?.[k]?.valeur || r.mesures[k].unite !== d.mesures?.[k]?.unite);
+  if (JSON.stringify(r.conditions) !== JSON.stringify(d.conditions)) ecarts.push('conditions');
+  return [
+    ...(ecarts.length ? [`${nom} : ne correspond pas au relevé (${ecarts.join(', ')})`] : []),
+    ...(nom === 'mesures-finales.json' && s.parametres.taux !== fiche(m).taux_horaire ? [`${nom} : taux horaire différent de celui de la fiche`] : []),
+  ];
 }
 
 const jugements = (m) => {
@@ -94,6 +168,17 @@ const jugements = (m) => {
     refuser('criteres.json : chaque critère a un id unique, un texte « critere » et « bloquant » (true ou false).');
   return criteres;
 };
+
+// Constaté par Hugo, pas déclaré dans la fiche : un fichier de preuve par point, de moins de 30 jours.
+function problemesControleInitial(m) {
+  const nom = 'controle-initial.json', f = path.join(dossier(m.id), nom);
+  if (!fs.existsSync(f)) return [`${nom} : absent (attendu de hugo), mandat réel refusé`];
+  const d = lireJson(f), vus = new Set(), limite = new Date(Date.now() - 30 * 864e5).toLocaleDateString('en-CA');
+  return ['serveurs', 'sauvegardes', 'acces', 'points_entree'].flatMap((k) => {
+    const pb = problemesPreuve(m, nom, k, d[k], vus);
+    return pb.length || d[k].date >= limite ? pb : [`${nom} : « ${k} » constaté il y a plus de 30 jours`];
+  });
+}
 
 const CONTROLES = {
   mesures_depart: (m) => problemesMesures(m, 'mesures-depart.json', 20, 30),
@@ -108,7 +193,11 @@ const CONTROLES = {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date_fin ?? '') || Number.isNaN(Date.parse(f.date_fin)) || f.date_fin < aujourdhui()) pb.push('fiche : « date_fin » à fixer, au format AAAA-MM-JJ et dans le futur');
     if (typeof f.prix_fictif !== 'boolean') pb.push('fiche : « prix_fictif » doit être true ou false');
     if (!Array.isArray(f.outils_permis) || f.outils_permis.some((o) => !texte(o.poste) || !texte(o.outil))) pb.push('fiche : « outils_permis » est une liste de { poste, outil }');
-    if (m.mode === 'reel' && f.controle_initial !== 'confirmé') pb.push('fiche : mandat réel refusé tant que « controle_initial » de Hugo n\'est pas « confirmé »');
+    if (m.mode === 'reel') {
+      for (const k of ['taux_horaire', 'prix', 'seuil_taux_marge']) if (!(f[k] > 0)) pb.push(`fiche : « ${k} » doit être positif en mode réel`);
+      if (!(f.couts_prevus?.heures > 0)) pb.push('fiche : heures prévues requises en mode réel');
+      pb.push(...problemesControleInitial(m));
+    }
     return pb;
   },
   marge_prevue: (m) => {
@@ -122,11 +211,11 @@ const CONTROLES = {
     if (dep > f.budget_depenses) pb.push(`budget : ${dep} $ de dépenses prévues pour un plafond de ${f.budget_depenses} $`);
     return pb;
   },
-  reserves_pretes: (m) => problemesCouverture(m.id),
+  reserves_pretes: (m) => problemesCouverture(m.id, minReserves(m)),
   criteres_prets: (m) => { const c = jugements(m); return [...(c.length < 5 ? [`critères réservés : ${c.length}, il en faut au moins 5`] : []), ...(c.some((x) => x.bloquant) ? [] : ['critères réservés : aucun critère bloquant'])]; },
   solution_presente: (m) => (listerFichiers(path.join(dossier(m.id), 'solution')).length ? [] : ['solution/ : vide']),
   reglage_reussi: (m) => problemesEssai(m.id, 'reglage', 3),
-  reserves_reussies: (m) => [...problemesCouverture(m.id), ...problemesEssai(m.id, 'reserves', 10)],
+  reserves_reussies: (m) => [...problemesCouverture(m.id, minReserves(m)), ...problemesEssai(m.id, 'reserves', minReserves(m))],
   jugement_reussi: (m) => {
     const criteres = jugements(m), f = path.join(dossier(m.id), 'jugement.json');
     if (!fs.existsSync(f)) return ['jugement.json : absent (attendu de otto)'];
@@ -142,10 +231,11 @@ const CONTROLES = {
   aucun_defaut_bloquant: (m) => m.defauts.filter((d) => d.ouvert && d.gravite === 'bloquant').map((d) => `défaut bloquant ouvert : ${d.id}, ${d.titre}`),
   preuves_service: (m) => {
     const d = lireJson(path.join(dossier(m.id), 'service.json'));
-    const attendu = m.mode === 'reel' ? 'production' : 'essai';
+    const attendu = m.mode === 'reel' ? 'production' : 'essai', vus = new Set();
     return ['parcours_complet', 'permissions', 'alerte', 'retour_arriere', 'restauration'].flatMap((k) => {
       const p = d[k];
-      if (!p || p.reussi !== true || !texte(p.preuve) || !texte(p.date)) return [`service.json : preuve « ${k} » absente, en échec ou sans date`];
+      const pb = problemesPreuve(m, 'service.json', k, p, vus);
+      if (pb.length) return pb;
       if (p.environnement !== attendu) return [`service.json : « ${k} » doit être prouvé en environnement « ${attendu} »`];
       return k === 'retour_arriere' && !nombre(p.duree_s) ? ['service.json : retour arrière non chronométré (duree_s)'] : [];
     });
@@ -174,11 +264,16 @@ export function problemes(m) {
   return [...new Set(pb)];
 }
 
+// Ce que Zaki signe comprend les relevés et les preuves, pas seulement leur résumé.
+const contenu = (m, nom) => { try { return lireJson(path.join(dossier(m.id), nom)); } catch { return {}; } };
+const releve = (m, lot) => [contenu(m, `mesures-${lot}.json`).source?.fichier].filter(texte);
+const preuves = (m, nom) => Object.values(contenu(m, nom)).map((p) => p?.fichier).filter(texte);
+
 function piecesEtape(m, e) {
   const noms = e.livrables.map((l) => l.fichier);
-  if (e.id === 'fiche') noms.push('fiche.json');
-  if (e.controles.includes('mesures_depart')) noms.push('mesures-depart.json');
-  if (e.controles.includes('mesures_finales')) noms.push('mesures-finales.json');
+  if (e.id === 'fiche') { noms.push('fiche.json'); if (m.mode === 'reel') noms.push('controle-initial.json', ...preuves(m, 'controle-initial.json')); }
+  for (const lot of ['depart', 'finales']) if (e.controles.includes(`mesures_${lot}`)) noms.push(`mesures-${lot}.json`, ...releve(m, lot));
+  if (e.controles.includes('mesures_finales') && fs.existsSync(path.join(dossier(m.id), 'service.json'))) noms.push('service.json', ...preuves(m, 'service.json'));
   return Object.fromEntries(noms.map((f) => [f, empreinteFichier(path.join(dossier(m.id), f))]));
 }
 
@@ -207,8 +302,8 @@ function avancer(m, evenement) {
   return derniere ? `Mandat ${m.id} fermé.` : `Étape ${e.id} acceptée. Suivante : ${etape(m).id}, responsable ${etape(m).poste}.`;
 }
 
-export function approuver(id, par = 'Zaki') {
-  const m = charger(id);
+export function approuver(id) {
+  const par = 'Zaki', m = charger(id);
   if (m.statut !== 'attend approbation') refuser(`Rien à approuver : le mandat est « ${m.statut} ».`);
   const e = etape(m), pieces = piecesEtape(m, e);
   const pb = problemes(m);
@@ -330,6 +425,8 @@ export function resumeApprobation(id) {
     const f = fiche(m), p = margePrevue(f);
     t += ` Budget ${f.budget_depenses} $, prix ${f.prix} $${f.prix_fictif ? ' (fictif)' : ''}, marge prévue ${p.marge} $ (${p.taux} %), fin ${f.date_fin}. Actions : ${f.actions_permises.join(' ; ')}. Destinataires : ${f.destinataires.join(', ')}. Outils externes : ${f.outils_permis.map((o) => `${o.poste} ${o.outil}`).join(', ') || 'aucun'}.`;
   }
+  const n = casCorriges(id);
+  if (n) t += ` ATTENTION : ${n} cas réservé(s) modifié(s) par Otto après un échec.`;
   return `${t} Pièces : ${Object.keys(piecesEtape(m, e)).map((x) => `mandats/${id}/${x}`).join(', ')}`;
 }
 

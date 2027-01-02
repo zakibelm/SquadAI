@@ -6,7 +6,7 @@ L’équipe d’employés IA de Z12 : onze postes, des règles de passage entre 
 
 ## Démarrer
 
-Il faut [Claude Code](https://code.claude.com/docs) et [Node.js](https://nodejs.org) 20.11 ou plus récent. Rien d’autre à installer.
+Il faut [Claude Code](https://code.claude.com/docs) et [Node.js](https://nodejs.org) 22.13 ou plus récent. Rien d’autre à installer.
 
 ```
 git clone https://github.com/zakibelm/SquadAI.git

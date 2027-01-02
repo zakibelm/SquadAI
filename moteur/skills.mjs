@@ -2,10 +2,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { RACINE, SOURCE, lireJson, refuser, sha } from './commun.mjs';
+import { RACINE, SOURCE, ecrireJson, empreinteDossier, lireJson, refuser, sha } from './commun.mjs';
 
 export const SKILLS = lireJson(path.join(SOURCE, 'config', 'skills.json'));
 const CIBLE = path.join(RACINE, '.claude', 'skills');
+const EMPREINTES = path.join(CIBLE, 'empreintes.json');
+// Le registre ne garantit que SKILL.md. Les annexes de texte passent, jamais un script.
+const TEXTE = /\.(md|txt|csv|json)$/i;
 
 export function lireZip(buf) {
   let fin = -1;
@@ -36,7 +39,7 @@ export function installer(source) {
     : source.endsWith('.skill') ? [{ nom: path.basename(source), contenu: fs.readFileSync(source) }]
       : lireZip(fs.readFileSync(source)).filter((f) => f.nom.endsWith('.skill'));
   if (!archives.length) refuser('Aucun fichier .skill trouvé.');
-  const installes = new Set(), ecartes = [];
+  const installes = new Set(), ecartes = [], connues = fs.existsSync(EMPREINTES) ? lireJson(EMPREINTES) : {};
   for (const a of archives) {
     try {
       const fichiers = lireZip(a.contenu);
@@ -48,19 +51,22 @@ export function installer(source) {
       const dest = path.join(CIBLE, nom);
       fs.rmSync(dest, { recursive: true, force: true });
       for (const f of fichiers.filter((x) => x.nom.startsWith(prefixe))) {
+        if (!TEXTE.test(f.nom)) { ecartes.push(`${nom} : ${f.nom} non installé, ce n'est pas un texte`); continue; }
         const cible = path.join(dest, f.nom.slice(prefixe.length));
         fs.mkdirSync(path.dirname(cible), { recursive: true });
         fs.writeFileSync(cible, f.contenu);
       }
-      installes.add(nom);
+      connues[nom] = empreinteDossier(dest); installes.add(nom);
     } catch (e) { ecartes.push(`${a.nom} : ${e.message}`); }
   }
+  if (installes.size) ecrireJson(EMPREINTES, connues);
   return { installes: [...installes].sort(), ecartes };
 }
 
 export function verifier() {
+  const connues = fs.existsSync(EMPREINTES) ? lireJson(EMPREINTES) : {};
   return SKILLS.map((s) => {
     const f = path.join(CIBLE, s.nom, 'SKILL.md');
-    return { ...s, etat: !fs.existsSync(f) ? 'absent' : sha(fs.readFileSync(f)).startsWith(s.empreinte) ? 'conforme' : 'modifié' };
+    return { ...s, etat: !fs.existsSync(f) ? 'absent' : sha(fs.readFileSync(f)).startsWith(s.empreinte) && connues[s.nom] === empreinteDossier(path.join(CIBLE, s.nom)) ? 'conforme' : 'modifié' };
   });
 }

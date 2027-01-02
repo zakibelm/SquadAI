@@ -28,6 +28,23 @@ export function ecrireJson(fichier, donnees) {
   fs.renameSync(tmp, fichier);
 }
 
+// Deux postes peuvent écrire en même temps : un seul à la fois modifie un mandat.
+const dormir = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+export function verrouiller(id, action) {
+  const verrou = path.join(MANDATS, `.verrou-${id}`), limite = Date.now() + 15000;
+  fs.mkdirSync(MANDATS, { recursive: true });
+  for (;;) {
+    try { fs.mkdirSync(verrou); break; } catch (e) {
+      if (!['EEXIST', 'EPERM', 'EACCES'].includes(e.code)) throw e;
+      // Un verrou de plus d'une minute vient d'une commande interrompue.
+      try { if (Date.now() - fs.statSync(verrou).mtimeMs > 60000) { fs.rmdirSync(verrou); continue; } } catch { continue; }
+      if (Date.now() > limite) refuser(`Le mandat ${id} est occupé par une autre commande. Réessaie.`);
+      dormir(40);
+    }
+  }
+  try { return action(); } finally { fs.rmSync(verrou, { recursive: true, force: true }); }
+}
+
 export const sha = (contenu) => crypto.createHash('sha256').update(contenu).digest('hex');
 
 export function listerFichiers(dossier, base = dossier) {

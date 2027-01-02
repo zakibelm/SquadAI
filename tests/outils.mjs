@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,4 +20,10 @@ export const ecrire = (rel, v) => {
   fs.writeFileSync(f, typeof v === 'string' ? v : JSON.stringify(v));
 };
 export const lire = (rel) => JSON.parse(fs.readFileSync(path.join(racine, rel), 'utf8'));
-export const md = (...titres) => titres.map((t) => `## ${t}\n\nContenu suffisamment long pour compter.\n`).join('\n');
+export const md = (...titres) => titres.map((t) => `## ${t}\n\nContenu suffisamment long à propos de ${t}.\n`).join('\n');
+// Pour fabriquer un état de départ : écrit le registre et le journal comme le ferait le moteur.
+export const poserRegistre = (id, m) => {
+  const f = path.join(racine, 'mandats', id, 'mandat.json');
+  ecrire(`mandats/${id}/mandat.json`, m);
+  fs.appendFileSync(path.join(racine, 'mandats', id, 'journal.jsonl'), JSON.stringify({ action: 'test', registre: crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') }) + '\n');
+};
