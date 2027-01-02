@@ -8,7 +8,7 @@ command -v ffmpeg >/dev/null || { echo "FFmpeg manque."; exit 1; }
 umask 022; mkdir -p "$cible"/{modeles/whisper,outils,navigateur}
 [[ -x $cible/py/bin/python ]] || python3 -m venv "$cible/py"
 # Paquets précompilés seulement : aucun script d'installation n'est exécuté.
-"$cible/py/bin/pip" -q install --no-cache-dir --disable-pip-version-check --only-binary :all: kokoro-onnx==0.7.0 piper-tts==1.9.3 faster-whisper==1.2.1 pysubs2==1.9.1 librosa==1.1.0 moviepy==2.2.1 auto-editor==31.14.0 yt-dlp==2026.12.12 soundfile
+"$cible/py/bin/pip" -q install --no-cache-dir --disable-pip-version-check --only-binary :all: kokoro-onnx==0.7.0 piper-tts==1.9.3 faster-whisper==1.2.1 pysubs2==1.9.1 librosa==1.0.1 moviepy==2.2.1 auto-editor==31.14.0 yt-dlp==2026.12.12 soundfile
 npm install --prefix "$cible/node" --ignore-scripts --no-fund --no-audit --silent hyperframes@0.10.87
 install -m 644 "$ici"/outils/media/*.py "$cible/outils/"; rm -rf "$cible/essai"; cp -r "$ici/outils/media/essai" "$cible/essai"
 
