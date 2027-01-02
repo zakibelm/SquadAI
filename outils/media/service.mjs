@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Lancé par systemd pour chaque demande, sans réseau et sans accès au reste du serveur. Une ligne JSON entre, une ligne JSON sort.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { spawn } from 'node:child_process';
@@ -49,6 +50,16 @@ const SPECIALES = {
     if (!x || !s) throw new Error(`${x ? 'Il manque le fichier de sortie.' : 'Titre inconnu.'} Titres :\n${liste}`);
     const d = Math.min(Number(secondes ?? x.duration), Math.floor(x.duration)), r = await lancer(['ffmpeg', '-v', 'error', '-y', '-i', path.join(BASE, 'musique', x.file), '-t', String(d), '-af', `afade=t=out:st=${Math.max(0, d - 1.5)}:d=1.5`, '-b:a', '192k', s], dossier);
     if (r.code) throw new Error(propre(r.t)); return `${s} : ${d} s. Musique créée par IA, libre d'usage commercial ; une réclamation automatique d'une plateforme reste possible.`;
+  },
+  // Le modèle travaille dans un dossier à part : ses données ne choisissent ni le fichier de sortie, ni une autre page.
+  modele: async ([type, donnees, s], dossier) => {
+    const d = JSON.parse(fs.readFileSync(path.join(dossier, donnees), 'utf8')), t = fs.mkdtempSync(path.join(os.tmpdir(), 'modele-'));
+    if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('Les données doivent être un objet JSON.');
+    delete d.out; delete d.template; fs.writeFileSync(path.join(t, 'film.json'), JSON.stringify(d));
+    const r = await lancer(['modele', type, path.join(t, 'film.json')], t);
+    if (r.code) throw new Error(propre(r.t));
+    fs.copyFileSync(path.join(t, 'film.mp4'), path.join(dossier, s)); fs.rmSync(t, { recursive: true, force: true });
+    return `${s} est prêt, 1080x1920, sans son. Regarde-le avec apercu.`;
   },
   analyser: async ([v, s], dossier) => {
     const infos = await lancer(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type,width,height,r_frame_rate:format=duration', '-of', 'json', v], dossier);

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Prépare le catalogue d'effets de HyperFrames pour un rendu sans réseau : effets.mjs <registry> <node_modules> <sortie>
+// Prépare le catalogue d'effets de HyperFrames pour un rendu sans réseau : effets.mjs <registry> <node_modules> <sortie> [ancien catalogue, pour garder les essais déjà faits]
 import fs from 'node:fs';
 import path from 'node:path';
-const [registre, modules, sortie] = process.argv.slice(2);
+const [registre, modules, sortie, ancien] = process.argv.slice(2);
+const essais = new Map(ancien && fs.existsSync(ancien) ? JSON.parse(fs.readFileSync(ancien, 'utf8')).map((e) => [e.nom, e.rendu]) : []);
 // Adresse d'une bibliothèque en ligne -> fichier installé localement. Un effet qui en demande une autre est écarté.
 const LIBS = [
   [/https:\/\/cdn\.jsdelivr\.net\/npm\/gsap@[\d.]+\/dist\/([A-Za-z]+\.min\.js)/g, 'gsap/dist/'],
@@ -38,7 +39,7 @@ for (const genre of ['blocks', 'components']) for (const nom of fs.readdirSync(p
   const aide = path.join(d, 'README.md');
   if (fs.existsSync(aide)) fs.copyFileSync(aide, path.join(cible, 'AIDE.md'));
   const id = page[1].match(/data-composition-id="([\w-]+)"/)?.[1] ?? null;
-  catalogue.push({ nom, genre: genre === 'blocks' ? 'bloc' : 'composant', titre: j.title, description: j.description, mots: [...(j.tags ?? []), ...(j.jobs ?? []), j.family].filter(Boolean), page: page[0], id, duree: j.duration ?? null, format: j.dimensions ? `${j.dimensions.width}x${j.dimensions.height}` : null, variables: (j.variables ?? []).map(({ id: i, type, default: defaut }) => ({ id: i, type, defaut })) });
+  catalogue.push({ nom, genre: genre === 'blocks' ? 'bloc' : 'composant', titre: j.title, description: j.description, mots: [...(j.tags ?? []), ...(j.jobs ?? []), j.family].filter(Boolean), page: page[0], id, duree: j.duration ?? null, format: j.dimensions ? `${j.dimensions.width}x${j.dimensions.height}` : null, variables: (j.variables ?? []).map(({ id: i, type, default: defaut }) => ({ id: i, type, defaut })), rendu: essais.get(nom) });
 }
 fs.writeFileSync(path.join(sortie, 'catalogue.json'), JSON.stringify(catalogue));
 console.log(`Effets prêts : ${catalogue.length}. Écartés : ${ecartes.length}${ecartes.length ? ` : ${ecartes.join(', ')}` : ''}`);

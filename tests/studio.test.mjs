@@ -14,7 +14,7 @@ const d = (poste, outil, entree) => decider({ agent_type: poste, agent_id: 'a1',
 test('studio : seules les actions prévues, avec des noms simples', () => {
   assert.deepEqual(S.demande('reel-1', 'rendre', ['final.mp4']).args, ['final.mp4']);
   assert.ok(S.demande('reel-1', 'voix', ['t.txt', 'v.wav']) && S.demande('reel-1', 'voix', ['t.txt', 'v.wav', 'ar']));
-  for (const [n, a, x] of [['../mandats', 'rendre', ['a.mp4']], ['r', 'rendre', ['../a.mp4']], ['r', 'rendre', ['-y.mp4']], ['r', 'rendre', []], ['r', 'rendre', ['a.mp4', 'b.mp4']], ['r', 'incruster', ['a.mp4', "s:x='.srt", 'b.mp4']], ['r', 'ffmpeg', ['a.mp4']], ['r', 'toString', []], ['r', 'voix', ['t.txt', 'v.wav', 'xx']], ['r', 'rendre', [{}]], ['r', 'effet', ['../x']], ['r', 'effet', ['-o']], ['r', 'son', ['a b', 's.wav']], ['r', 'musique', ['calm-tech', 'f.mp3', '0']]]) assert.throws(() => S.demande(n, a, x), undefined, `${n} ${a} ${x}`);
+  for (const [n, a, x] of [['../mandats', 'rendre', ['a.mp4']], ['r', 'rendre', ['../a.mp4']], ['r', 'rendre', ['-y.mp4']], ['r', 'rendre', []], ['r', 'rendre', ['a.mp4', 'b.mp4']], ['r', 'incruster', ['a.mp4', "s:x='.srt", 'b.mp4']], ['r', 'ffmpeg', ['a.mp4']], ['r', 'toString', []], ['r', 'voix', ['t.txt', 'v.wav', 'xx']], ['r', 'rendre', [{}]], ['r', 'effet', ['../x']], ['r', 'effet', ['-o']], ['r', 'son', ['a b', 's.wav']], ['r', 'musique', ['calm-tech', 'f.mp3', '0']], ['r', 'modele', ['autre', 'd.json', 'f.mp4']]]) assert.throws(() => S.demande(n, a, x), undefined, `${n} ${a} ${x}`);
 });
 
 test('studio : Léo écrit du texte, et lui seul', () => {
