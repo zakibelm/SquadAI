@@ -10,9 +10,9 @@ const OPTIONS = ['-p', '--agent', 'camille', '--input-format', 'stream-json', '-
 const court = (t, n = 160) => { const x = String(t ?? '').replace(/\s+/g, ' ').trim(); return x.length > n ? `${x.slice(0, n - 1)}…` : x; };
 
 export class Camille extends EventEmitter {
-  constructor({ claude, racine, env, dossier, reposMs = REPOS_MS }) {
+  constructor({ claude, racine, env, dossier, connecteurs, reposMs = REPOS_MS }) {
     super();
-    Object.assign(this, { claude, racine, env, reposMs, fichier: path.join(dossier, 'conversation.json') });
+    Object.assign(this, { claude, racine, env, connecteurs, reposMs, fichier: path.join(dossier, 'conversation.json') });
     this.processus = null; this.occupee = false; this.aRelancer = false;
     this.demandes = new Map(); this.postes = new Map(); this.activite = [];
     try { const d = JSON.parse(fs.readFileSync(this.fichier, 'utf8')); this.session = d.session ?? null; this.messages = d.messages ?? []; }
@@ -54,7 +54,9 @@ export class Camille extends EventEmitter {
 
   #demarrer() {
     const [programme, ...avant] = [].concat(this.claude);
-    const p = spawn(programme, [...avant, ...OPTIONS, ...(this.session ? ['--resume', this.session] : [])], { cwd: this.racine, env: this.env, stdio: ['pipe', 'pipe', 'pipe'] });
+    // Seuls les connecteurs choisis par l'administrateur du serveur sont chargés. Le garde-fou décide ensuite de chaque usage.
+    const connecteurs = this.connecteurs && fs.existsSync(this.connecteurs) ? [`--mcp-config=${this.connecteurs}`] : [];
+    const p = spawn(programme, [...avant, ...OPTIONS, ...connecteurs, ...(this.session ? ['--resume', this.session] : [])], { cwd: this.racine, env: this.env, stdio: ['pipe', 'pipe', 'pipe'] });
     this.processus = p;
     let tampon = '', erreurs = '';
     p.stdout.setEncoding('utf8'); p.stderr.setEncoding('utf8');

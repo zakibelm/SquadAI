@@ -36,6 +36,8 @@ flowchart LR
 
 En root, avec le commit complet voulu : `bash atelier/deploiement/installer.sh <commit>`. Le script garde l'ancienne version dans `/root/atelier-avant-…` et ne change nginx que si l'atelier répond correctement.
 
+Les fiches des postes viennent de `/home/squad/SquadAI` : mets aussi ce dépôt à jour, `runuser -u squad -- git -C /home/squad/SquadAI pull --ff-only`.
+
 - Code : `/usr/local/lib/squad/atelier`, propriété de root.
 - Appareils acceptés : `/etc/squad-atelier/appareils.json`, propriété de root.
 - Conversation : `/var/lib/squad-atelier`.
@@ -43,12 +45,22 @@ En root, avec le commit complet voulu : `bash atelier/deploiement/installer.sh <
 
 Pour essayer en local : `node atelier/serveur.mjs`, puis `http://localhost:8712`. L'appareil s'accepte avec `node atelier/appareil.mjs accepter <code>`.
 
+## Connecter n8n
+
+1. Dans n8n : Settings, Instance-level MCP, active l'accès, puis copie ton jeton d'accès.
+2. Dans la console du serveur, en root : `squad-n8n connecter`. Colle le jeton : la saisie est masquée. La commande vérifie que n8n répond avant d'enregistrer, puis redémarre l'atelier. Termine ou annule d'abord toute signature en attente.
+3. Demande à Camille un mandat **réel**. Inès inscrit les outils n8n de Nadia dans `outils_permis`, et tu approuves la fiche.
+
+Nadia lit alors librement. Chaque validation, création, modification ou essai demande ta signature. Elle n'a aucun outil pour publier, lancer en production ou supprimer : tu publies toi-même dans n8n. `squad-n8n retirer` coupe l'accès ; révoque aussi le jeton dans n8n.
+
+Le jeton est dans `/etc/squad-atelier/connecteurs.json`, lisible par root et le compte `squad`. Un programme lancé par un agent pourrait donc le lire et agir sans passer par le garde-fou : lis chaque commande avant de signer.
+
 ## À savoir
 
 - L'atelier a sa propre conversation avec Camille. Celle du terminal ou de Remote Control est séparée, mais les mandats sont les mêmes.
 - Claude Code se met en veille après 30 minutes sans travail et reprend la conversation au message suivant. Un redémarrage annule une signature en attente : redemande-la à Camille.
 - Les skills et plugins du compte claude.ai sont synchronisés par Claude Code et ne se retirent pas ici.
-- Les serveurs MCP des plugins ne sont pas chargés (`--strict-mcp-config`).
+- Les serveurs MCP des plugins ne sont pas chargés (`--strict-mcp-config`). Seul `connecteurs.json` l'est.
 - **Limite :** un programme lancé par Nadia, Sam ou Hugo a les droits du compte `squad`. Il ne peut ni signer avec ta clé ni ajouter un appareil, mais il pourrait écrire dans les mandats. Lis chaque commande avant de signer.
 - L'échange avec Claude Code suit le même protocole que son SDK officiel, peu documenté pour la ligne de commande. Les mises à jour automatiques sont coupées : refaire un essai avant de changer de version.
 

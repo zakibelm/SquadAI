@@ -7,7 +7,7 @@ User=squad
 Group=squad
 WorkingDirectory=/home/squad/SquadAI
 Environment=HOME=/home/squad DISABLE_AUTOUPDATER=1 LANG=C.UTF-8 Z12_RACINE=/home/squad/SquadAI
-Environment=ATELIER_ORIGINE=https://squadai.z12.agency ATELIER_DOSSIER=/var/lib/squad-atelier ATELIER_APPAREILS=/etc/squad-atelier/appareils.json
+Environment=ATELIER_ORIGINE=https://squadai.z12.agency ATELIER_DOSSIER=/var/lib/squad-atelier ATELIER_APPAREILS=/etc/squad-atelier/appareils.json ATELIER_CONNECTEURS=/etc/squad-atelier/connecteurs.json
 ExecStart=/usr/bin/env node /usr/local/lib/squad/atelier/atelier/serveur.mjs
 StateDirectory=squad-atelier
 StateDirectoryMode=0700
