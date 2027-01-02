@@ -14,7 +14,7 @@ const d = (poste, outil, entree) => decider({ agent_type: poste, agent_id: 'a1',
 test('studio : seules les actions prévues, avec des noms simples', () => {
   assert.deepEqual(S.demande('reel-1', 'rendre', ['final.mp4']).args, ['final.mp4']);
   assert.ok(S.demande('reel-1', 'voix', ['t.txt', 'v.wav']) && S.demande('reel-1', 'voix', ['t.txt', 'v.wav', 'ar']));
-  for (const [n, a, x] of [['../mandats', 'rendre', ['a.mp4']], ['r', 'rendre', ['../a.mp4']], ['r', 'rendre', ['-y.mp4']], ['r', 'rendre', []], ['r', 'rendre', ['a.mp4', 'b.mp4']], ['r', 'incruster', ['a.mp4', "s:x='.srt", 'b.mp4']], ['r', 'ffmpeg', ['a.mp4']], ['r', 'toString', []], ['r', 'voix', ['t.txt', 'v.wav', 'xx']], ['r', 'rendre', [{}]]]) assert.throws(() => S.demande(n, a, x), undefined, `${n} ${a} ${x}`);
+  for (const [n, a, x] of [['../mandats', 'rendre', ['a.mp4']], ['r', 'rendre', ['../a.mp4']], ['r', 'rendre', ['-y.mp4']], ['r', 'rendre', []], ['r', 'rendre', ['a.mp4', 'b.mp4']], ['r', 'incruster', ['a.mp4', "s:x='.srt", 'b.mp4']], ['r', 'ffmpeg', ['a.mp4']], ['r', 'toString', []], ['r', 'voix', ['t.txt', 'v.wav', 'xx']], ['r', 'rendre', [{}]], ['r', 'effet', ['../x']], ['r', 'effet', ['-o']], ['r', 'son', ['a b', 's.wav']], ['r', 'musique', ['calm-tech', 'f.mp3', '0']]]) assert.throws(() => S.demande(n, a, x), undefined, `${n} ${a} ${x}`);
 });
 
 test('studio : Léo écrit du texte, et lui seul', () => {
@@ -50,4 +50,18 @@ test('studio : la demande traverse la porte et rend la sortie ou l\'erreur', { s
     assert.match(fs.readFileSync(path.join(racine, 'appels.log'), 'utf8'), /hyperframes render \. -o final\.mp4 --quiet/);
   } finally { serveur.close(); }
   await assert.rejects(S.produire('r', 'rendre', ['b.mp4']), /ne répond pas/);
+});
+
+test('studio : effets cherchés, posés sans écraser, et jamais hors du projet', { skip: windows }, async () => {
+  const base = path.join(racine, 'base'), effet = { nom: 'compteur', genre: 'composant', titre: 'Count', description: 'stat counter', mots: ['stats'], page: 'compositions/compteur.html', id: 'compteur', duree: 3, format: null, variables: [{ id: 'fin', type: 'number', defaut: 100 }] };
+  ecrire('base/effets/catalogue.json', JSON.stringify([effet, { ...effet, nom: 'casse', rendu: false }])); ecrire('base/effets/compteur/compositions/compteur.html', 'neuf'); ecrire('studio/r/compositions/autre.html', 'x');
+  const servir = (action, ...args) => new Promise((ok) => { const p = spawn(process.execPath, [path.join(DEPOT, 'outils/media/service.mjs')], { env: { ...process.env, MEDIA_BASE: base, MEDIA_COMMANDE: '/bin/false' } }); let s = ''; p.stdout.on('data', (x) => { s += x; }); p.on('close', () => ok(JSON.parse(s))); p.stdin.end(`${JSON.stringify({ nom: 'r', action, args })}\n`); });
+  assert.match((await servir('effets', 'stats')).sortie, /^1 effets\ncompteur/);
+  assert.match((await servir('effet', 'compteur')).sortie, /data-composition-src="compositions\/compteur\.html"/);
+  ecrire('studio/r/compositions/compteur.html', 'modifié par Léo');
+  assert.match((await servir('effet', 'compteur')).sortie, /laissés tels quels : 1/);
+  assert.equal(fs.readFileSync(path.join(racine, 'studio/r/compositions/compteur.html'), 'utf8'), 'modifié par Léo');
+  assert.equal((await servir('effet', 'casse')).ok, false);
+  const ailleurs = path.join(racine, 'ailleurs'); fs.mkdirSync(ailleurs); fs.rmSync(path.join(racine, 'studio/r/compositions'), { recursive: true }); fs.symlinkSync(ailleurs, path.join(racine, 'studio/r/compositions'));
+  assert.equal((await servir('effet', 'compteur')).ok, false); assert.deepEqual(fs.readdirSync(ailleurs), []);
 });
