@@ -67,6 +67,17 @@ test('délégation et outils externes', () => {
   assert.equal(d('nadia', 'mcp__n8n__execute_workflow', {}), 'deny');
 });
 
+test('brouillon n8n : Nadia prépare sans mandat, Zaki signe, rien ne part en production', () => {
+  for (const o of ['search_nodes', 'get_workflow_details', 'validate_workflow']) assert.equal(d('nadia', `mcp__n8n__${o}`, {}), 'allow', o);
+  for (const o of ['create_workflow_from_code', 'update_workflow']) {
+    assert.equal(d('nadia', `mcp__n8n__${o}`, {}), 'ask', o);
+    for (const permission_mode of ['bypassPermissions', 'dontAsk']) assert.equal(d('nadia', `mcp__n8n__${o}`, {}, { permission_mode }), 'deny', o);
+    for (const p of ['sam', 'hugo', 'camille']) assert.equal(d(p, `mcp__n8n__${o}`, {}), 'deny', `${p} ${o}`);
+  }
+  for (const o of ['publish_workflow', 'execute_workflow', 'test_workflow', 'archive_workflow', 'restore_workflow_version', 'search_workflow_executions', 'get_workflow_execution', 'toString', '']) assert.equal(d('nadia', `mcp__n8n__${o}`, {}), 'deny', o);
+  assert.equal(d('nadia', 'mcp__autre__create_workflow_from_code', {}), 'deny');
+});
+
 test('outil externe ouvert par une fiche réelle approuvée', async () => {
   const { empreinteFichier } = await import('../moteur/commun.mjs');
   assert.ok(z12('nouveau', 'r', '--titre', 'x', '--type', 'automatisation', '--mode', 'reel').ok);

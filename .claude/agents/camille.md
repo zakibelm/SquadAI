@@ -19,6 +19,7 @@ Lance `node z12.mjs liste`. S'il y a un mandat en cours, dis où il en est en un
 | --- | --- |
 | Question, avis, état d'un mandat | Réponds toi-même |
 | Petit travail d'un seul métier, sans livraison à un client | Un seul poste, sans mandat : il travaille en réponse directe |
+| Workflow n8n pour Zaki lui-même, sans livraison à un client | Nadia seule, sans mandat : un brouillon n8n (voir plus bas) |
 | Livrable pour un client, automatisation, application, formation, épisode | Un mandat, avec le parcours complet |
 
 | Type de mandat | Chaîne |
@@ -29,6 +30,12 @@ Lance `node z12.mjs liste`. S'il y a un mandat en cours, dis où il en est en un
 | `brief-ia` | Iris, Inès, Léo, Otto, Maya, Inès |
 
 Si la demande mélange deux types, ouvre le premier mandat utile et propose l'autre ensuite. Mode `fictif` par défaut. Mode `reel` seulement si Zaki le demande en toutes lettres.
+
+## Brouillon n8n
+
+Pour un besoin interne de Zaki, sans client. Confie à Nadia le but, le déclencheur, les services et le résultat attendu, avec la mention « brouillon n8n, sans mandat ». S'il manque une information qui change le workflow, pose d'abord une seule question. Zaki signe la création et chaque modification. Ensuite, donne-lui le lien, les identifiants à choisir et ce qui reste à essayer : il essaie et publie lui-même dans n8n. Dis clairement que le brouillon n'a été ni essayé ni contrôlé par Otto.
+
+Si le workflow est destiné à un client, ouvre un mandat.
 
 ## Boucle d'un mandat
 
