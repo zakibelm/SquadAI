@@ -83,21 +83,38 @@ Rien ne copie ces dossiers privés : la sauvegarde est à faire, comme l’indiq
 - **Producteur et contrôleur séparés.** Le réalisateur ne lit pas les cas réservés.
 - **Deux clés pour un outil externe.** Il doit figurer dans la fiche du poste et dans la fiche de mandat approuvée.
 - **Arrêt.** Un dépassement de budget ou un troisième retour bloque le mandat. Seul Zaki le reprend.
+- **Essai isolé.** Le code des agents tourne avec les permissions de Node : ni registre, ni coffre, ni autre programme.
+- **Registre scellé.** Chaque ligne du journal porte l’empreinte du registre. Une modification à la main bloque le mandat jusqu’à `sceller`, une décision de Zaki.
+- **Lecture seule par défaut.** Un outil externe ouvert ne fait que lire sans demander. Toute action passe par Zaki.
 - **Refus par défaut.** Si le garde-fou tombe en erreur, l’appel est bloqué.
 
 ## Les limites
 
-- Ce n’est pas un bac à sable. Nadia, Sam et Hugo peuvent exécuter du code, sous le mode de permission choisi par Zaki.
+- Ce n’est pas un bac à sable. Nadia, Sam et Hugo peuvent lancer un programme hors des essais, sous le mode de permission choisi par Zaki. Un tel programme a les droits de la session et pourrait réécrire le registre et son sceau : lis la commande avant d’accepter.
+- L’isolement d’un essai ne coupe pas le réseau, et Node ne le garantit pas contre un code très hostile.
 - Les garde-fous agissent seulement dans Claude Code. Une commande tapée dans un terminal n’y passe pas.
 - Arrêter un mandat n’éteint pas un service déjà en ligne.
 - L’usage des modèles n’est pas mesuré automatiquement : il se saisit comme un coût.
 - L’équipe travaille quand une conversation est ouverte. Rien ne tourne en continu.
 
+## Cible de déploiement
+
+Adresse prévue : `squadai.z12.agency`. **Rien n’y est déployé.** Squad fonctionne aujourd’hui en local, dans Claude Code.
+
+| Aujourd’hui, en local | Prévu, en ligne |
+| --- | --- |
+| Conversation dans un terminal | Interface web derrière un portail de connexion |
+| Fenêtre de permission de Claude Code | Signature en ligne, réservée à Zaki |
+| Claude Code avec l’abonnement | Service d’agents avec une clé API plafonnée |
+| Dossiers sur l’ordinateur | Stockage durable et sauvegardé |
+
+Le moteur, les parcours, les fiches des postes et les règles du garde-fou sont repris tels quels. Les décisions et les travaux à faire sont dans le [plan](plan.md#mise-en-ligne-prévue--squadaiz12agency).
+
 ## Choix faits, et quand les revoir
 
 | Choix | Raison | À revoir si |
 | --- | --- | --- |
-| Claude Code comme plateforme | Agents, permissions et connecteurs déjà fournis, sans serveur | L’équipe doit travailler sans conversation ouverte |
+| Claude Code comme plateforme | Agents, permissions et connecteurs déjà fournis, sans serveur | La mise en ligne prévue commence, ou l’équipe doit travailler sans conversation ouverte |
 | Un seul orchestrateur | Un seul interlocuteur et un seul registre | Plusieurs personnes dirigent des mandats en même temps |
 | Registre en fichiers | Simple, lisible, hors ligne | Deux ordinateurs doivent partager les mandats |
 | Opus pour Camille et Otto, Sonnet pour les autres | Hypothèse de départ | Les comparaisons d’Otto montrent mieux ou moins cher |

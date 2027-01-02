@@ -60,17 +60,17 @@ export function mesurer(csv, { taux, debut, fin: fini, cout_outils = 0, feries =
   if (!lignes.length) refuser('Le relevé est vide.');
   const delais = []; let oublis = 0, erreurs = 0, minutes = 0;
   lignes.forEach((l, i) => {
-    const debut = new Date(l[col.recue_le]), rep = l[col.premiere_reponse_utile_le], min = Number(l[col.minutes_humaines]);
-    if (l.length !== tete.length || Number.isNaN(+debut) || !(min >= 0) || !['oui', 'non'].includes(l[col.mal_traitee])) refuser(`Relevé illisible à la ligne ${i + 2}.`);
+    const recue = new Date(l[col.recue_le]), rep = l[col.premiere_reponse_utile_le], min = Number(l[col.minutes_humaines]);
+    if (l.length !== tete.length || Number.isNaN(+recue) || !(min >= 0) || !['oui', 'non'].includes(l[col.mal_traitee])) refuser(`Relevé illisible à la ligne ${i + 2}.`);
     const jourRecu = l[col.recue_le].slice(0, 10);
     if (jourRecu < debut || jourRecu > fini) refuser(`Demande hors de la période à la ligne ${i + 2} : ${jourRecu}.`);
     minutes += min; if (l[col.mal_traitee] === 'oui') erreurs += 1;
-    const limite = new Date(debut);
+    const limite = new Date(recue);
     for (let n = 0; n < 2;) { limite.setDate(limite.getDate() + 1); if (ouvrable(limite)) n += 1; }
     if (!rep) { oublis += 1; return; }
     const fin = new Date(rep);
-    if (!(fin >= debut)) refuser(`Réponse avant la demande à la ligne ${i + 2}.`);
-    delais.push((fin - debut) / 60000); if (fin > limite) oublis += 1;
+    if (!(fin >= recue)) refuser(`Réponse avant la demande à la ligne ${i + 2}.`);
+    delais.push((fin - recue) / 60000); if (fin > limite) oublis += 1;
   });
   const n = lignes.length, un = (x) => Math.round(x * 10) / 10;
   if (!delais.length) refuser('Aucune demande répondue : le délai médian ne se calcule pas.');
@@ -86,3 +86,4 @@ export function mesurer(csv, { taux, debut, fin: fini, cout_outils = 0, feries =
     },
   };
 }
+

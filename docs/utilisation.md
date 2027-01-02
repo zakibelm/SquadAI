@@ -27,24 +27,27 @@ Quand une étape attend ta décision, Camille la résume, puis Claude Code ouvre
 ## Ce que le moteur vérifie
 
 - les fichiers et les sections exigés à chaque étape ;
-- des cas de réglage écrits par le réalisateur, et au moins dix cas réservés écrits par Otto avant la réalisation ;
+- des cas de réglage écrits par le réalisateur, et au moins dix cas réservés différents (trente en mode réel) écrits par Otto avant la réalisation ;
+- un cas réservé raté ne peut être modifié qu’avec une justification, comptée et montrée à la signature ;
 - l’essai porte sur la version exacte qui est livrée ;
 - aucun défaut bloquant ouvert, et un défaut incomplet est refusé ;
 - le budget, la date de fin et le seuil de marge ;
-- les cinq preuves de mise en service ;
+- les cinq preuves de mise en service, avec un fichier par preuve en mode réel ;
+- en mode réel, les mesures sont recalculées à partir du relevé, et une estimation est refusée ;
+- le registre n’a pas été modifié hors du moteur ;
 - trois retours bloquent le mandat jusqu’à ta décision.
 
 `node z12.mjs` sans rien d’autre affiche toutes les commandes.
 
 ## Passer au réel
 
-1. Hugo constate l’état des serveurs, des sauvegardes et des accès. Sans ce contrôle confirmé, le moteur refuse une fiche réelle.
+1. Hugo constate l’état des serveurs, des sauvegardes et des accès. Il l’écrit dans `controle-initial.json`, avec un fichier de preuve par point. Sans lui, le moteur refuse une fiche réelle.
 2. Demande à Camille un mandat en mode `reel`.
 3. Ouvre les outils nécessaires, un par un :
    - ajoute l’outil à la ligne `tools` de la fiche du poste, par exemple `mcp__n8n__execute_workflow` ;
    - Inès l’inscrit dans `outils_permis` de la fiche du mandat, que tu approuves.
 
-Les deux sont nécessaires. L’accès se ferme quand le mandat se termine, expire, dépasse son budget ou s’arrête. Un envoi, une publication, un achat ou une suppression demande quand même ta confirmation.
+Les deux sont nécessaires. L’accès se ferme quand le mandat se termine, expire, dépasse son budget ou s’arrête. Seule une lecture passe ensuite sans toi : tout envoi, brouillon, publication, partage, lancement de workflow ou verbe inconnu demande ta confirmation.
 
 ## Installer les skills
 
@@ -53,7 +56,7 @@ node z12.mjs skills installer "C:\chemin\vers\les-skills"
 node z12.mjs skills verifier
 ```
 
-Un fichier dont l’empreinte ne correspond pas au registre est écarté. Les agents travaillent aussi sans ces skills.
+Un fichier dont l’empreinte ne correspond pas au registre est écarté. Cette empreinte couvre `SKILL.md` ; les annexes de texte sont installées, jamais les scripts, et toute modification ultérieure est signalée. Les agents travaillent aussi sans ces skills.
 
 ## Modèles et coûts
 

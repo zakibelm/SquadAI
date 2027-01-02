@@ -14,6 +14,7 @@ Version 1.0, 1er janvier 2027. Le plan avance par preuves, pas par dates : une p
 | Iris, Léo, Maya et Sam en situation | **Pas encore essayés** |
 | Outils externes | Fermés |
 | Mandat réel | Aucun |
+| Adresse prévue, `squadai.z12.agency` | **Rien de déployé** |
 
 ## Les phases
 
@@ -60,7 +61,39 @@ Les phases 2 et 3 peuvent avancer en parallèle.
 - Essayer Sam, puis Iris, Léo et Maya sur un mandat fictif chacun, avant un vrai travail.
 - Créer le skill de diagnostic des opérations, propre à Z12, à partir de ce que le pilote a appris.
 - Comparer les modèles sur les vrais travaux, pour payer moins à qualité égale.
-- Revoir la plateforme seulement si une limite décrite dans l’[architecture](architecture.md#les-limites) gêne vraiment.
+- Mettre Squad en ligne, selon la section suivante.
+
+## Mise en ligne prévue : squadai.z12.agency
+
+Zaki a choisi cette adresse le 1er janvier 2027. C’est une cible : rien n’y est déployé, et Squad fonctionne pour l’instant dans Claude Code, sur l’ordinateur de Zaki.
+
+**Quand :** après les phases 1 et 3, d’abord avec des mandats fictifs. Aucun mandat réel en ligne avant les cinq [preuves de mise en service](fonctionnement.md#preuves-de-mise-en-service).
+
+### Ce que Zaki décide
+
+| Décision | Proposition |
+| --- | --- |
+| Qui peut entrer | Zaki seul au départ, avec une connexion à deux facteurs |
+| Où héberger | Choix fait après le contrôle initial, sur un environnement séparé des autres services |
+| Comment payer les modèles | Une clé API dédiée, avec un plafond mensuel. Une application en ligne ne doit pas reposer sur la connexion personnelle à l’abonnement |
+| Ce qui va en ligne | Des données fictives d’abord. Les données réelles demandent une décision séparée |
+| Quand ouvrir | Zaki autorise la création de l’adresse et la mise en ligne |
+
+Sources vérifiées le 1er janvier 2027 : Anthropic demande une [clé API pour les produits bâtis avec l’Agent SDK](https://code.claude.com/docs/en/legal-and-compliance). Le forfait Max comprend [100 $ US de crédits API par mois](https://support.claude.com/en/articles/17154008), à activer ; sans autre crédit acheté, les appels s’arrêtent quand ils sont épuisés. Le coût réel d’un mandat reste à mesurer.
+
+### Ce qu’il faut construire
+
+| Élément | Responsable | Preuve attendue |
+| --- | --- | --- |
+| Portail de connexion devant toute l’application | Hugo | Une visite sans connexion est refusée, page et API comprises |
+| Interface : parler à Camille, suivre les mandats, arrêter | Sam | Un mandat fictif mené en ligne, du cadrage au bilan |
+| Signature en ligne, qui remplace la fenêtre de permission | Sam | Seul Zaki peut signer, le contenu signé est affiché, et un agent qui tente de signer est refusé |
+| Service qui lance les agents, avec le même moteur et le même garde-fou | Nadia | Les tests du dépôt passent dans cet environnement |
+| Isolement des agents qui exécutent du code | Hugo | Ils n’atteignent ni les secrets, ni le coffre, ni les autres services |
+| Stockage durable de `mandats/` et `coffre/` | Hugo | Une sauvegarde restaurée et contrôlée |
+| Secrets hors du dépôt, alertes, plafond de dépense et retour arrière | Hugo | Chaque mécanisme déclenché une fois volontairement |
+
+Otto contrôle l’ensemble avant l’ouverture. Cette mise en ligne se mène comme un mandat de type `application`.
 
 ## Risques à surveiller
 
@@ -75,3 +108,34 @@ Les phases 2 et 3 peuvent avancer en parallèle.
 ## La prochaine action
 
 **Zaki fusionne la solution, puis lance un premier mandat fictif avec Camille.** Tout le reste en dépend.
+
+
+## Pilotage renforcé — cible de qualité 9,5/10
+
+La cible n'est pas une note acquise. Chaque phase garde ses conditions de sortie ci-dessus ; aucune moyenne ne compense un défaut bloquant, une signature simulée ou un essai absent.
+
+| Axe | Poids | Preuve attendue |
+| --- | --- | --- |
+| Fiabilité du moteur | 25 % | Suite automatisée verte sur Windows et Linux, cas de refus et régressions compris |
+| Conversation avec Camille | 25 % | Mandat fictif fermé dans une vraie session, traces de délégation, refus, arrêt et reprise |
+| Protection et récupération | 20 % | Accès minimaux vérifiés, arrêt constaté, restauration d'une copie privée essayée |
+| Utilité opérationnelle | 20 % | Mesure initiale, critères du pilote et comparaison finale sur les 30 jours prévus |
+| Exploitation et clarté | 10 % | SOP suivi sans contournement, erreurs explicites, coûts et réserves renseignés |
+
+Pour chaque axe, attribuer une note de 0 à 10 uniquement à partir de preuves identifiées (commande, commit, journal ou mesure). Un axe non essayé reste « non évalué » : ne pas calculer de note globale tant qu'il en reste un. Objectif : au moins 9,5 pondéré, aucun axe sous 9 et aucun défaut bloquant ouvert. Il s'agit d'une grille interne, pas d'une certification indépendante.
+
+### Ordre d'exécution
+
+1. Stabiliser les calculs et les garde-fous avec des tests de régression ; conserver le résultat et le commit.
+2. Terminer la phase 1 dans la vraie session Camille. Une erreur d'authentification ne valide aucune étape du mandat.
+3. Préparer les valeurs du pilote sous forme de propositions, puis faire décider Zaki ; constater l'infrastructure sans changement de production.
+4. Exécuter le pilote interne et son suivi. Les trente jours d'observation ne peuvent pas être remplacés par une simulation.
+5. Préparer l'offre et le support du premier client ; obtenir l'entente et la réception réelles avant de déclarer la phase 5 terminée.
+6. Étendre aux autres postes après leurs essais. Modifier la plateforme seulement sur une limite observée.
+
+### Règles de suivi
+
+- Le responsable de l'implémentation peut corriger le code et la documentation ; il ne signe pas à la place de Zaki les étapes du mandat.
+- Maintenir un état distinguant « construit », « testé automatiquement », « essayé avec Camille » et « observé en pilote ».
+- Pour chaque anomalie : scénario reproductible, impact, correction, test, preuve de vérification.
+- Préparer les décisions en une fois, avec recommandation et conséquence ; garder les signatures explicites aux points prévus au SOP.

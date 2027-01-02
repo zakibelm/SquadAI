@@ -6,7 +6,7 @@ L’équipe d’employés IA de Z12 : onze postes, des règles de passage entre 
 
 ## Démarrer
 
-Il faut [Claude Code](https://code.claude.com/docs) et [Node.js](https://nodejs.org) 20.11 ou plus récent. Rien d’autre à installer.
+Il faut [Claude Code](https://code.claude.com/docs) et [Node.js](https://nodejs.org) 22.13 ou plus récent. Rien d’autre à installer.
 
 ```
 git clone https://github.com/zakibelm/SquadAI.git
@@ -75,7 +75,7 @@ flowchart LR
 
 ## Prochaines étapes
 
-Lancer un premier mandat fictif avec Camille sur l’ordinateur de Zaki. La suite, jusqu’au premier client payant, est dans le [plan](docs/plan.md).
+Mener un premier mandat fictif avec Camille sur l’ordinateur de Zaki. Une mise en ligne est prévue à `squadai.z12.agency` ; rien n’y est encore déployé. La suite, jusqu’au premier client payant, est dans le [plan](docs/plan.md).
 
 Le skill de diagnostic des opérations, propre à Z12, reste à créer.
 

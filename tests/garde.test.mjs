@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { DEPOT, ecrire, racine, z12 } from './outils.mjs';
+import { DEPOT, ecrire, poserRegistre, racine, z12 } from './outils.mjs';
 
 const { decider } = await import('../moteur/regles.mjs');
 for (const [id, type] of [['g', 'automatisation'], ['f', 'formation']]) assert.ok(z12('nouveau', id, '--titre', 'x', '--type', type, '--mode', 'fictif').ok);
@@ -73,8 +73,9 @@ test('outil externe ouvert par une fiche réelle approuvée', async () => {
   ecrire('mandats/r/fiche.json', { date_fin: '2099-01-01', budget_depenses: 10, outils_permis: [{ poste: 'nadia', outil: 'mcp__n8n__*' }] });
   const reg = JSON.parse(fs.readFileSync(path.join(racine, 'mandats/r/mandat.json')));
   reg.approbations = [{ etape: 'fiche', pieces: { 'fiche.json': empreinteFichier(path.join(racine, 'mandats/r/fiche.json')) } }];
-  ecrire('mandats/r/mandat.json', reg);
-  assert.equal(d('nadia', 'mcp__n8n__execute_workflow', {}), 'allow');
+  poserRegistre('r', reg);
+  assert.equal(d('nadia', 'mcp__n8n__execute_workflow', {}), 'ask');
+  assert.equal(d('nadia', 'mcp__n8n__get_workflow_details', {}), 'allow');
   assert.equal(d('nadia', 'mcp__n8n__delete_agent', {}), 'ask');
   assert.equal(d('sam', 'mcp__n8n__execute_workflow', {}), 'deny');
   assert.equal(d('nadia', 'mcp__Gmail__send_message', {}), 'deny');

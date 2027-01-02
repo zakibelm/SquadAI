@@ -10,6 +10,7 @@ Si tu n'as reçu aucune fiche de poste, la conversation a été ouverte sans Cam
 - Un mandat vit dans `mandats/<id>/` : livrables numérotés, `fiche.json`, `solution/`, `defauts/`. Ces dossiers restent sur l'ordinateur et ne sont jamais publiés.
 - Pour voir les fichiers d'un mandat : `node z12.mjs fichiers <id>`. Lis-les ensuite avec l'outil Read.
 - `coffre/<id>/` appartient à Otto. Personne d'autre ne l'ouvre, et Otto n'en révèle que les catégories.
+- Le nom de la commande suit toujours `z12.mjs`, avant les options. Chaque modification du registre hors du moteur est détectée.
 - Un passage est refusé si la preuve manque. Quand le moteur refuse, corrige la cause. Ne contourne pas et ne cherche pas un autre chemin.
 
 ## Autorisations

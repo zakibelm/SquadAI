@@ -3,10 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { MANDATS, POSTES, RACINE, Refus, empreinteDossier, lireJson, listerFichiers, refuser } from './moteur/commun.mjs';
+import { MANDATS, POSTES, RACINE, Refus, empreinteDossier, lireJson, listerFichiers, refuser, verrouiller } from './moteur/commun.mjs';
 import * as M from './moteur/mandat.mjs';
 import { mesurer } from './moteur/finance.mjs';
-import { executer } from './moteur/essais.mjs';
 import { installer, verifier } from './moteur/skills.mjs';
 
 const AIDE = `Équipe Z12. Usage : node z12.mjs <commande>
@@ -18,6 +17,7 @@ Suivre
   fichiers <id>                             fichiers du mandat, sans le coffre
   bilan <id>                                marge et gains, calculés
   mesurer <id> --fichier donnees/x.csv --debut AAAA-MM-JJ --fin AAAA-MM-JJ --taux 60 [--montant coût des outils] [--feries AAAA-MM-JJ,...]
+                                            avec --lot depart|finales --poste clara : écrit aussi le fichier de mesures
 Avancer
   nouveau <id> --titre "..." --type automatisation|application|formation|brief-ia --mode fictif|reel
   passer <id> --poste camille               contrôle les preuves, puis avance
@@ -30,13 +30,14 @@ Avancer
   cout <id> --categorie outils|modeles|infrastructure|autres --montant 10 --note "..." --poste P
   arreter <id> --motif "..." --poste P      arrêt immédiat, permis à tous
 Décisions de Zaki
-  approuver <id> | refuser <id> --motif "..." | reprendre <id>
+  approuver <id> | refuser <id> --motif "..." | reprendre <id> | sceller <id>
 Skills
   skills installer <dossier ou zip> | skills verifier`;
 
-const { values: o, positionals } = parseArgs({
+const lireOptions = (regles) => { try { return parseArgs(regles); } catch (e) { console.error(`Option refusée : ${e.message.split('. ')[0]}`); process.exit(1); } };
+const { values: o, positionals } = lireOptions({
   allowPositionals: true,
-  options: Object.fromEntries(['titre', 'type', 'mode', 'poste', 'lot', 'fichier', 'defaut', 'preuve', 'vers', 'motif', 'categorie', 'heures', 'montant', 'etiquette', 'note', 'par', 'debut', 'fin', 'taux', 'feries'].map((k) => [k, { type: 'string' }])),
+  options: Object.fromEntries(['titre', 'type', 'mode', 'poste', 'lot', 'fichier', 'defaut', 'preuve', 'vers', 'motif', 'categorie', 'heures', 'montant', 'etiquette', 'note', 'debut', 'fin', 'taux', 'feries'].map((k) => [k, { type: 'string' }])),
 });
 const [commande, id, suite] = positionals;
 const poste = () => (POSTES.includes(o.poste) ? o.poste : refuser(`--poste requis : ${POSTES.join(', ')}`));
@@ -51,6 +52,8 @@ function etat(id) {
   }
   if (m.statut === 'attend approbation') lignes.push(`Décision de Zaki : ${M.resumeApprobation(id)}`);
   for (const d of m.defauts.filter((x) => x.ouvert)) lignes.push(`Défaut ${d.id} (${d.gravite}) : ${d.titre}. Attendu : ${d.correction_attendue}`);
+  const rejoues = M.journal(id).filter((x) => x.action === 'essai' && x.lot === 'reserves');
+  if (rejoues.length) lignes.push(`Contrôles d'Otto : ${rejoues.map((x) => `${x.reussis}/${x.total}`).join(', ')} · cas modifiés après échec : ${rejoues.reduce((n, x) => n + x.corriges, 0)}`);
   lignes.push(`Retours : ${m.retours} · Saisies de coût : ${m.couts.length}`);
   return lignes.join('\n');
 }
@@ -61,16 +64,17 @@ function mission(id) {
   const ajoute = (p, t) => (parPoste[p] ??= []).push(t);
   for (const l of e.livrables) ajoute(l.poste, `écrire ${base}/${l.fichier}, avec les titres : ${l.sections.join(', ')}`);
   const C = new Set(e.controles);
-  if (C.has('mesures_depart')) ajoute('clara', `écrire ${base}/mesures-depart.json (20 jours ouvrables et 30 demandes au moins)`);
-  if (C.has('mesures_finales')) ajoute('clara', `écrire ${base}/mesures-finales.json (30 jours)`);
+  if (C.has('mesures_depart')) ajoute('clara', `produire ${base}/mesures-depart.json avec mesurer --lot depart (20 jours ouvrables et 30 demandes au moins)`);
+  if (C.has('mesures_finales')) ajoute('clara', `produire ${base}/mesures-finales.json avec mesurer --lot finales (30 jours)`);
   if (C.has('fiche_complete')) ajoute('ines', `compléter ${base}/fiche.json`);
-  if (C.has('reserves_pretes')) ajoute('otto', `écrire coffre/${id}/reserves.json après l'interface d'essai du réalisateur et avant la réalisation : 10 cas au moins, les six catégories`);
+  if (C.has('fiche_complete') && m.mode === 'reel') ajoute('hugo', `écrire ${base}/controle-initial.json : serveurs, sauvegardes, acces, points_entree, chacun avec un fichier dans ${base}/preuves/`);
+  if (C.has('reserves_pretes')) ajoute('otto', `écrire coffre/${id}/reserves.json après l'interface d'essai du réalisateur et avant la réalisation : ${m.mode === 'reel' ? 30 : 10} cas différents au moins, les sept catégories`);
   if (C.has('criteres_prets')) ajoute('otto', `écrire coffre/${id}/criteres.json avant la réalisation : 5 critères au moins`);
   if (C.has('solution_presente')) ajoute(e.poste, `produire la solution dans ${base}/solution/`);
   if (C.has('reglage_reussi')) ajoute(e.poste, `écrire ${base}/cas-reglage.json (3 cas au moins), puis : node z12.mjs essai ${id} --lot reglage --poste ${e.poste}`);
   if (e.id === 'controle' && C.has('reserves_reussies')) ajoute('otto', `node z12.mjs essai ${id} --lot reserves --poste otto`);
   if (C.has('jugement_reussi')) ajoute('otto', `écrire ${base}/jugement.json : { solution: empreinte, resultats: [{ id, reussi, preuve }] }`);
-  if (C.has('preuves_service')) ajoute('hugo', `écrire ${base}/service.json avec les cinq preuves`);
+  if (C.has('preuves_service')) ajoute('hugo', `écrire ${base}/service.json avec les cinq preuves${m.mode === 'reel' ? `, chacune avec un fichier dans ${base}/preuves/` : ''}`);
   if (C.has('couts_saisis')) ajoute('ines', 'vérifier que chaque coût est saisi une seule fois');
   const ouverts = m.defauts.filter((d) => d.ouvert);
   return [
@@ -88,7 +92,7 @@ function essai(id) {
   if (M.parcours(m).essais !== 'auto') refuser('Ce type de mandat se contrôle par critères, sans essai automatique.');
   if (!['reglage', 'reserves'].includes(o.lot)) refuser('--lot requis : reglage ou reserves');
   if (o.lot === 'reserves' && p !== 'otto') refuser('Seul Otto joue les cas réservés.');
-  const r = executer(id, o.lot);
+  const r = M.essayerSolution(id, o.lot, p);
   const rates = r.resultats.filter((x) => !x.reussi);
   const s = `${r.lot} : ${r.reussis} cas réussis sur ${r.total}.` + rates.map((x) => `\n- ${x.id} (${x.categorie}), pas ${x.pas} : ${x.ecarts.join(' ; ')}`).join('');
   if (rates.length) process.exitCode = 1;
@@ -106,9 +110,13 @@ const COMMANDES = {
   mesurer: () => {
     const taux = nombreOpt(o.taux);
     if (!o.debut || !o.fin || !(taux >= 0)) refuser('--debut, --fin et --taux requis.');
-    return JSON.stringify(mesurer(fs.readFileSync(fichierMandat(), 'utf8'), { debut: o.debut, fin: o.fin, taux, cout_outils: nombreOpt(o.montant) ?? 0, feries: o.feries?.split(',') ?? [] }), null, 2);
+    const f = fichierMandat(), parametres = { debut: o.debut, fin: o.fin, taux, cout_outils: nombreOpt(o.montant) ?? 0, feries: o.feries?.split(',') ?? [] };
+    if (o.lot === undefined) return JSON.stringify(mesurer(fs.readFileSync(f, 'utf8'), parametres), null, 2);
+    if (!['depart', 'finales'].includes(o.lot)) refuser('--lot requis : depart ou finales');
+    if (poste() !== 'clara') refuser('Seule Clara écrit les mesures.');
+    return JSON.stringify(M.ecrireMesures(id, o.lot, path.relative(path.join(MANDATS, id), f).split(path.sep).join('/'), parametres), null, 2);
   },
-  liste: () => M.lister().map((m) => `${m.id} · ${m.statut} · ${M.etape(m).titre} · ${M.etape(m).poste} · ${m.mode}`).join('\n') || 'Aucun mandat.',
+  liste: () => [...M.lister().map((m) => `${m.id} · ${m.statut} · ${M.etape(m).titre} · ${M.etape(m).poste} · ${m.mode}`), ...M.douteux().map((x) => `${x.id} · À VÉRIFIER · ${x.erreur}`)].join('\n') || 'Aucun mandat.',
   etat: () => etat(id),
   mission: () => mission(id),
   fichiers: () => { M.charger(id); return listerFichiers(path.join(MANDATS, id)).map((f) => `mandats/${id}/${f}`).join('\n'); },
@@ -123,9 +131,10 @@ const COMMANDES = {
   retour: () => M.retourner(id, poste(), o.vers, o.motif),
   cout: () => M.ajouterCout(id, poste(), { categorie: o.categorie, heures: nombreOpt(o.heures), montant: nombreOpt(o.montant), etiquette: o.etiquette, note: o.note }),
   arreter: () => M.arreter(id, poste(), o.motif),
-  approuver: () => M.approuver(id, o.par),
+  approuver: () => M.approuver(id),
   refuser: () => M.refuserEtape(id, o.motif),
   reprendre: () => M.reprendre(id),
+  sceller: () => M.sceller(id),
   bilan: () => JSON.stringify(M.bilan(M.charger(id)), null, 2),
   skills: () => {
     if (id === 'installer') { const r = installer(suite); return `${r.installes.length} skills installés dans ${path.relative(RACINE, path.join(RACINE, '.claude', 'skills'))}.${r.ecartes.length ? `\nÉcartés :\n- ${r.ecartes.join('\n- ')}` : ''}`; }
@@ -134,8 +143,12 @@ const COMMANDES = {
   },
 };
 
+// Ces commandes lisent puis réécrivent le registre : une seule à la fois par mandat.
+const MODIFIE = ['passer', 'defaut', 'fermer-defaut', 'retour', 'cout', 'arreter', 'approuver', 'refuser', 'reprendre', 'sceller'];
+
 try {
-  console.log(Object.hasOwn(COMMANDES, commande ?? '') ? COMMANDES[commande]() : AIDE);
+  const lancer = COMMANDES[commande];
+  console.log(!Object.hasOwn(COMMANDES, commande ?? '') ? AIDE : MODIFIE.includes(commande) && /^[a-z0-9-]+$/.test(id ?? '') ? verrouiller(id, lancer) : lancer());
   if (commande && !Object.hasOwn(COMMANDES, commande) && commande !== 'aide') process.exitCode = 1;
 } catch (e) {
   if (!(e instanceof Refus)) throw e;

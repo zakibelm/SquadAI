@@ -70,6 +70,8 @@ Un refus est normal : il signale une preuve manquante. Camille le règle d’hab
 | `cas en échec`, `défaut bloquant ouvert` | Otto a trouvé un défaut | Rien. Camille renvoie au réalisateur, puis Otto recontrôle |
 | `la solution a changé` | Le travail a bougé depuis l’essai | Rien. L’essai est à refaire |
 | `a changé depuis l'approbation` | Une pièce signée a été modifiée | Demande qui l’a changée et pourquoi, puis : « Renvoie à cette étape pour une nouvelle signature » |
+| `modifié hors du moteur` | Le registre a changé sans passer par une commande, ou vient d’une ancienne version | Compare avec `journal.jsonl`. Si l’état est juste, tape toi-même `node z12.mjs sceller suivi-demandes` |
+| `a échoué puis a été modifié` | Otto a changé un cas raté sans dire pourquoi | Rien. Otto ajoute sa justification, et tu la verras à la signature |
 | `date de fin de la fiche est dépassée` | La fiche a expiré | « Renvoie à la fiche », fixe une nouvelle date, signe |
 
 **Ne contourne jamais un refus** en modifiant `mandat.json` ou les fichiers de `moteur/`.

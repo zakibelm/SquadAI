@@ -8,8 +8,8 @@ const oui = (...a) => { const r = z12(...a); assert.ok(r.ok, `${a.join(' ')}\n${
 const non = (motif, ...a) => { const r = z12(...a); assert.ok(!r.ok, `aurait dû être refusé : ${a.join(' ')}`); assert.match(r.sortie, motif); };
 const mesures = (v, jours, demandes) => ({ conditions: { jours, demandes }, mesures: Object.fromEntries(['delai', 'oublis', 'erreurs', 'temps_humain', 'cout'].map((k) => [k, { valeur: v, unite: 'u', origine: 'mesuré' }])) });
 const cas = (id, categorie, texte = id) => ({ id, categorie, description: id, bloquant: true, pas: [{ entree: { texte }, attendu: { recu: texte } }] });
-const SIX = ['normale', 'doublon', 'donnee_manquante', 'panne', 'reprise', 'hors_perimetre'];
-const reserves = () => Array.from({ length: 10 }, (_, i) => cas(`V${i}`, SIX[i % 6]));
+const SEPT = ['normale', 'doublon', 'donnee_manquante', 'panne', 'reprise', 'hors_perimetre', 'malveillante'];
+const reserves = () => Array.from({ length: 10 }, (_, i) => cas(`V${i}`, SEPT[i % 7]));
 const FICHE = {
   objet: 'Essai', donnees: 'fictives', conservation: '30 jours', inclus: ['a'], exclus: ['b'], actions_permises: ['brouillon'], destinataires: ['Zaki'],
   environnements: ['test'], arret_immediat: ['fuite'], outils_permis: [], budget_depenses: 100, taux_horaire: 50, prix: 1000, prix_fictif: true, seuil_taux_marge: 40,
@@ -134,8 +134,15 @@ test('un mandat réel exige le contrôle initial', () => {
   ecrire('mandats/reel/02-couts.md', md('Hypothèses', 'Prix plancher'));
   ecrire('coffre/reel/criteres.json', Array.from({ length: 5 }, (_, i) => ({ id: `C${i}`, critere: 'x', bloquant: true })));
   ecrire('mandats/reel/fiche.json', FICHE);
-  non(/controle_initial/, 'passer', 'reel', '--poste', 'camille');
-  ecrire('mandats/reel/fiche.json', { ...FICHE, controle_initial: 'confirmé' });
+  non(/controle-initial\.json : absent/, 'passer', 'reel', '--poste', 'camille');
+  const jour = new Date().toLocaleDateString('en-CA'), points = ['serveurs', 'sauvegardes', 'acces', 'points_entree'];
+  const constat = (date) => Object.fromEntries(points.map((k) => [k, { reussi: true, date, preuve: 'constaté', fichier: `preuves/${k}.txt` }]));
+  ecrire('mandats/reel/controle-initial.json', constat(jour));
+  non(/« serveurs » sans fichier de preuve/, 'passer', 'reel', '--poste', 'camille');
+  for (const k of points) ecrire(`mandats/reel/preuves/${k}.txt`, `sortie de la commande de contrôle : ${k}`);
+  ecrire('mandats/reel/controle-initial.json', constat('2020-01-01'));
+  non(/plus de 30 jours/, 'passer', 'reel', '--poste', 'camille');
+  ecrire('mandats/reel/controle-initial.json', constat(jour));
   oui('passer', 'reel', '--poste', 'camille');
 });
 

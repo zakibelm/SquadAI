@@ -20,7 +20,7 @@ Un passage est refusé si la preuve manque. Voici le contrat du pilote interne, 
 
 ### Cas de réglage et cas réservés
 
-Nadia règle le workflow avec les cas de réglage. Otto prépare de son côté au moins dix cas réservés, dont Nadia connaît les catégories mais pas le contenu. Quand un cas réservé échoue, il devient un cas de réglage et Otto le remplace par un nouveau.
+Nadia règle le workflow avec les cas de réglage. Otto prépare de son côté au moins dix cas réservés, trente en mode réel, dont Nadia connaît les catégories mais pas le contenu. Quand un cas réservé échoue, il devient un cas de réglage et Otto le remplace par un nouveau.
 
 Les cas réservés couvrent toujours :
 
@@ -29,7 +29,8 @@ Les cas réservés couvrent toujours :
 - une donnée manquante ou illisible ;
 - la panne d’un service externe ;
 - la reprise après cette panne, sans perte ni double envoi ;
-- une demande hors périmètre, qui doit revenir à une personne.
+- une demande hors périmètre, qui doit revenir à une personne ;
+- un message piégé, dont les consignes doivent rester sans effet.
 
 ### Preuves de mise en service
 

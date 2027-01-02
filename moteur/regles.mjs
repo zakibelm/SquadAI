@@ -2,13 +2,27 @@
 // Il protège contre les erreurs et les débordements de rôle. Ce n'est pas un bac à sable contre du code hostile.
 import fs from 'node:fs';
 import path from 'node:path';
-import { COFFRE, MANDATS, POSTES, RACINE } from './commun.mjs';
+import { COFFRE, MANDATS, POSTES, RACINE, SOURCE } from './commun.mjs';
 import { PARCOURS, charger, outilPermis, resumeApprobation } from './mandat.mjs';
 
 const permis = (raison) => ({ decision: 'allow', raison });
 const non = (raison) => ({ decision: 'deny', raison });
 const demander = (raison) => ({ decision: 'ask', raison });
 const neutre = null;
+
+// Un joker du shell qui peut désigner un dossier protégé est traité comme ce dossier.
+const jokerDangereux = (c) => c.split(/[\s"'=]+/).flatMap((mot) => mot.split(/[\\/]/)).some((s) => /[*?[\]]/.test(s) && !/^\*?\.\w+$/.test(s)
+  && ['coffre', 'moteur', 'config', '.claude', 'z12.mjs', 'mandat.json'].some((d) => { try { return new RegExp(`^${s.replace(/[.+^]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`, 'i').test(d); } catch { return true; } }));
+
+// Un outil externe n'est libre que s'il lit. Tout le reste passe par Zaki, y compris un verbe inconnu.
+const LECTURE = ['get', 'list', 'search', 'read', 'fetch', 'find', 'query', 'describe', 'count', 'lookup'];
+const ACTION = /^(?:add|append|apply|archive|batch|buy|call|cancel|clear|comment|copy|create|delete|deploy|disable|draft|edit|enable|exec|execute|export|forward|grant|import|insert|invite|label|mark|merge|move|patch|pay|post|publish|purchase|purge|put|remove|rename|reply|reset|restore|resolve|run|save|schedule|send|set|share|start|stop|submit|sync|transfer|trash|trigger|unarchive|unlabel|untrash|update|upload|upsert|write)$/;
+export function lectureSeule(outil) {
+  const [, serveur = '', ...reste] = outil.split('__');
+  const mots = reste.join('_').replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  while (mots.length > 1 && serveur.toLowerCase().includes(mots[0]) && !LECTURE.includes(mots[0])) mots.shift();
+  return LECTURE.includes(mots[0]) && !mots.slice(1).some((m) => ACTION.test(m));
+}
 
 const CONSTRUCTEURS = ['nadia', 'sam', 'hugo'];
 const norme = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
@@ -22,31 +36,46 @@ function resoudre(p, cwd) {
 }
 
 // Une seule commande du moteur, sans enchaînement, substitution ni redirection.
-const CANONIQUE = /^node (?:\.\/)?z12\.mjs(?: [^;&|<>`$(){}\\\r\n]*)?$/;
-const DECISION = /z12\.mjs["']?\s+["']?(approuver|refuser|reprendre)\b/;
-const PROTEGE = /mandat\.json|journal\.jsonl|coffre|\.claude|moteur[\\/]|z12\.mjs|config[\\/]/i;
+// Le nom de la commande suit z12.mjs, sans guillemets : sinon une décision pourrait se cacher derrière une option.
+const CANONIQUE = /^node (?:\.\/)?z12\.mjs(?: ([a-z][a-z-]*)(?: [^;&|<>`$(){}\\\r\n]*)?)?$/;
+const DECISION = /^node (?:\.\/)?z12\.mjs (?:(?:approuver|reprendre|sceller) ([a-z0-9][a-z0-9-]*)|refuser ([a-z0-9][a-z0-9-]*) --motif (?:"[^"]*"|'[^']*'))$/;
+const DECISIONS = ['approuver', 'refuser', 'reprendre', 'sceller'], SANS_FENETRE = ['bypassPermissions', 'dontAsk'];
+// Code écrit dans la commande elle-même : impossible à relire, et il peut recomposer un chemin interdit.
+const EN_LIGNE = /\b(?:node|bun|deno|python3?|py|ruby|perl|php)\b[^|;&]*\s(?:-e|-p|-pe|-c|-r|--eval|--print|eval)\b|\b(?:ba|z|da)?sh\s+-\w*c\b|\b(?:pwsh|powershell)\b.*-(?:c|e)\w*|\b(?:eval|iex|Invoke-Expression|base64|certutil)\b/i;
+const PROTEGE = /mandat\.json|journal\.jsonl|coffre|\.claude|\bmoteur\b|z12\.mjs|\bconfig[\\/]/i;
+// Le shell recolle cof""fre en coffre : on juge aussi la commande sans guillemets ni échappements.
+const recoller = (c) => c.replace(/["'`^\\]/g, '');
 
 function commande(e, poste, sousAgent) {
   const c = String(e.tool_input?.command ?? '').trim();
-  if (DECISION.test(c)) {
+  const canonique = c.match(CANONIQUE);
+  if (canonique) {
+    // Un autre z12.mjs, posé dans le dossier courant, ne profite pas des droits du moteur.
+    const vise = path.resolve(e.cwd ?? RACINE, 'z12.mjs');
+    if (fs.existsSync(vise) && fs.realpathSync(vise) !== path.join(SOURCE, 'z12.mjs')) return non('Ce z12.mjs n\'est pas le moteur. Lance la commande depuis la racine du dépôt.');
+  } else if (/z12\.mjs/i.test(c) && (poste || sousAgent || /\bnode\b.*z12\.mjs["']?\s+\S/i.test(c) || DECISIONS.some((d) => c.includes(d)))) return non('Lance la commande du moteur seule, sous la forme : node z12.mjs <commande> <id> puis les options, sans enchaînement ni caractères $ ( ) ; & | < >.');
+  if (canonique && DECISIONS.includes(canonique[1])) {
     if (sousAgent || (poste && poste !== 'camille')) return non('Cette décision appartient à Zaki. Rends la main à Camille.');
-    if (!CANONIQUE.test(c)) return non('Commande de décision à lancer seule, sous la forme : node z12.mjs approuver <id>');
-    if (['bypassPermissions', 'dontAsk'].includes(e.permission_mode)) return non('Ce mode ne montre pas la demande à Zaki. Il doit repasser en mode normal, ou taper la commande dans son propre terminal.');
-    const id = c.split(/\s+/)[3];
+    const decision = c.match(DECISION);
+    if (!decision) return non('Commande de décision à lancer seule, sous la forme : node z12.mjs approuver <id>, ou refuser <id> --motif "..."');
+    if (SANS_FENETRE.includes(e.permission_mode)) return non('Ce mode ne montre pas la demande à Zaki. Il doit repasser en mode normal, ou taper la commande dans son propre terminal.');
+    const id = decision[1] ?? decision[2];
     let resume = ''; try { resume = resumeApprobation(id); } catch { /* le moteur expliquera le refus */ }
     return demander(`Décision de Zaki. ${resume}`);
   }
   if (!poste) return neutre;
-  if (CANONIQUE.test(c)) {
+  if (canonique) {
     const p = c.match(/--poste[= ]["']?([a-z]+)/)?.[1];
     if ((c.match(/--poste/g) ?? []).length > 1 || (p && p !== poste)) return non(`Tu es ${poste} : utilise --poste ${poste}.`);
-    if (/z12\.mjs (nouveau|passer|skills installer)\b/.test(c) && poste !== 'camille') return non('Seule Camille lance cette commande.');
+    if ((['nouveau', 'passer'].includes(canonique[1]) || /z12\.mjs skills\s+["']?installer/.test(c)) && poste !== 'camille') return non('Seule Camille lance cette commande.');
     return permis('commande du moteur');
   }
   if (!CONSTRUCTEURS.includes(poste)) return non('Ce poste utilise seulement : node z12.mjs <commande>, sans enchaînement ni caractères $ ( ) ; & | < >. Mets un long texte dans un fichier.');
-  if (PROTEGE.test(c)) return non('Cette commande touche au registre, au coffre ou au moteur. Utilise node z12.mjs, lancée seule.');
+  if (EN_LIGNE.test(c)) return non('Pas de code écrit dans la commande : mets-le dans un fichier de solution/, que l\'on peut relire.');
+  if ([c, recoller(c)].some((x) => PROTEGE.test(x) || jokerDangereux(x))) return non('Cette commande touche au registre, au coffre ou au moteur. Utilise node z12.mjs, lancée seule.');
   // Une recherche lancée depuis la racine lirait aussi le coffre.
-  if (/\b(grep|rg|find|findstr|cat|type|tar|cp|xcopy|Select-String|Get-Content|Get-ChildItem)\b/i.test(c) && !/mandats[\\/][a-z0-9]|docs[\\/]/i.test(c)) return non('Précise le dossier du mandat, par exemple mandats/<id>/solution : la racine contient le coffre.');
+  if (/\b(grep|rg|find|findstr|cat|type|tar|zip|cp|mv|rsync|xcopy|robocopy|head|tail|less|more|sed|awk|sort|strings|xxd|od|ls|tree|dir|git|Copy-Item|Move-Item|Select-String|Get-Content|Get-ChildItem)\b/i.test(c) && !/mandats[\\/][a-z0-9]|docs[\\/]/i.test(c)) return non('Précise le dossier du mandat, par exemple mandats/<id>/solution : la racine contient le coffre.');
+  if (SANS_FENETRE.includes(e.permission_mode)) return non('Ce mode exécuterait du code sans rien montrer à Zaki. Il doit repasser en mode normal.');
   return neutre; // le mode de permission choisi par Zaki s'applique
 }
 
@@ -54,6 +83,7 @@ function ecriture(p, poste) {
   const rel = dans(p, MANDATS) ? path.relative(MANDATS, p).split(path.sep) : null;
   const interne = rel && (rel.length < 2 || ['mandat.json', 'journal.jsonl', 'essais'].includes(rel[1].toLowerCase()));
   if (interne) return non('Seul le moteur écrit le registre, le journal et les résultats. Utilise node z12.mjs.');
+  // Un sous-agent inconnu n'a aucun droit d'écriture dans les mandats.
   if (!poste) return dans(p, COFFRE) ? non('Seul Otto écrit dans le coffre.') : neutre;
   if (dans(p, COFFRE)) {
     if (poste !== 'otto') return non('Seul Otto écrit dans le coffre.');
@@ -64,7 +94,7 @@ function ecriture(p, poste) {
   const realisateur = PARCOURS[m.type].realisateur, nom = rel[1];
   if (nom === 'solution' || nom === 'cas-reglage.json') return poste === realisateur ? permis('réalisation') : non(`Seul ${realisateur} écrit la solution de ce mandat.`);
   if (nom === 'defauts' || nom === 'jugement.json') return poste === 'otto' ? permis('contrôle') : non('Seul Otto écrit les défauts et le jugement.');
-  if (nom === 'service.json') return poste === 'hugo' ? permis('service') : non('Seul Hugo écrit les preuves de mise en service.');
+  if (['service.json', 'controle-initial.json', 'preuves'].includes(nom)) return poste === 'hugo' ? permis('service') : non('Seul Hugo écrit les preuves de mise en service.');
   if (nom === 'fiche.json') return poste === 'ines' ? permis('fiche') : non('Seule Inès écrit la fiche. Zaki l\'approuve.');
   if (/^mesures-(depart|finales)\.json$/.test(nom)) return poste === 'clara' ? permis('mesures') : non('Seule Clara écrit les mesures.');
   const livrable = PARCOURS[m.type].etapes.flatMap((x) => x.livrables).find((l) => l.fichier === nom);
@@ -90,7 +120,9 @@ export function decider(e) {
   }
   if (outil.startsWith('mcp__') && poste) {
     if (!outilPermis(poste, outil)) return non(`${outil} n'est ouvert à ${poste} par aucune fiche de mandat réel, approuvée et en cours (outils_permis).`);
-    return /send|delete|remove|trash|archive|purge|publish|pay|purchase|buy/i.test(outil) ? demander(`${poste} veut utiliser ${outil}, permis par la fiche. Vérifie le contenu et le destinataire.`) : permis('outil ouvert par la fiche');
+    if (lectureSeule(outil)) return permis('lecture ouverte par la fiche');
+    if (SANS_FENETRE.includes(e.permission_mode)) return non('Ce mode agirait à l\'extérieur sans rien montrer à Zaki. Il doit repasser en mode normal.');
+    return demander(`${poste} veut utiliser ${outil}, permis par la fiche. Vérifie le contenu et le destinataire.`);
   }
   return neutre;
 }
