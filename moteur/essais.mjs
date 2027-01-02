@@ -53,13 +53,14 @@ export function ecarts(attendu, obtenu, chemin = 'résultat') {
 function validerCommande(c) {
   if (!Array.isArray(c) || !c.every(texte) || c[0] !== 'node' || !c[1] || c[1].startsWith('-') || path.isAbsolute(c[1]) || c[1].split(/[\\/]/).includes('..'))
     refuser('solution/essai.json : « commande » est une liste qui commence par "node", puis un script de solution/, par exemple ["node", "traiter.mjs"].');
-  if (!process.allowedNodeEnvironmentFlags.has('--permission')) refuser(`Node ${process.versions.node} ne sait pas isoler un essai. Installe Node 22.13 ou plus récent.`);
+  // node:sqlite ouvre ses fichiers sans passer par les permissions de Node : il doit pouvoir être coupé.
+  if (!['--permission', '--no-experimental-sqlite'].every((x) => process.allowedNodeEnvironmentFlags.has(x))) refuser(`Node ${process.versions.node} ne sait pas isoler un essai. Installe Node 22.13 ou plus récent.`);
 }
 
 function lancer(commande, dossier, pas, etat, delai) {
   const env = { Z12_ETAT: etat, Z12_PANNE: (pas.panne ?? []).join(','), TEMP: etat, TMP: etat, TMPDIR: etat };
   if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot;
-  const isolement = ['--permission', `--allow-fs-read=${dossier}`, `--allow-fs-read=${etat}`, `--allow-fs-write=${etat}`];
+  const isolement = ['--permission', '--no-experimental-sqlite', `--allow-fs-read=${dossier}`, `--allow-fs-read=${etat}`, `--allow-fs-write=${etat}`];
   const r = spawnSync(process.execPath, [...isolement, ...commande.slice(1)], { cwd: dossier, env, input: JSON.stringify(pas.entree), encoding: 'utf8', timeout: delai * 1000, maxBuffer: 5e6 });
   if (r.error) return { erreur: r.error.code === 'ETIMEDOUT' ? `délai de ${delai} s dépassé` : r.error.message };
   if (r.status !== 0) return { erreur: `code de sortie ${r.status} : ${r.stderr.slice(0, 400)}` };

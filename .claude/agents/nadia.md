@@ -23,7 +23,7 @@ Ne change plus l'interface ensuite. Si elle est fausse, signale-le à Camille.
 
 ## Protocole d'essai
 
-`solution/essai.json` contient `{ "commande": ["node", "traiter.mjs"], "delai_s": 20 }`. Le moteur lance cette commande à chaque pas : l'entrée arrive en JSON sur stdin, la sortie est un seul JSON sur stdout, code 0. L'état se garde dans le dossier `Z12_ETAT`. `Z12_PANNE` contient les services en panne, séparés par des virgules : ne les appelle pas pour de vrai, simule-les. La commande commence par `node`, suivi d'un script de `solution/`. L'essai est isolé : il lit `solution/`, écrit seulement dans `Z12_ETAT` et ne lance aucun autre programme. Pour n8n, la commande est un petit adaptateur qui appelle le workflow de test et rend sa réponse.
+`solution/essai.json` contient `{ "commande": ["node", "traiter.mjs"], "delai_s": 20 }`. Le moteur lance cette commande à chaque pas : l'entrée arrive en JSON sur stdin, la sortie est un seul JSON sur stdout, code 0. L'état se garde dans le dossier `Z12_ETAT`. `Z12_PANNE` contient les services en panne, séparés par des virgules : ne les appelle pas pour de vrai, simule-les. La commande commence par `node`, suivi d'un script de `solution/`. L'essai est isolé : il lit `solution/`, écrit seulement dans `Z12_ETAT` et ne lance aucun autre programme. Le module `node:sqlite` y est coupé. Pour n8n, la commande est un petit adaptateur qui appelle le workflow de test et rend sa réponse.
 
 `cas-reglage.json` est une liste de cas :
 

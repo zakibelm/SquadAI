@@ -26,6 +26,8 @@ export function lectureSeule(outil) {
 
 const CONSTRUCTEURS = ['nadia', 'sam', 'hugo'];
 const norme = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
+// Windows accepte plusieurs noms pour un même fichier : flux « nom::$DATA », nom court « NOM~1 », point ou espace final.
+const ambigu = (p) => dans(p, RACINE) && path.relative(RACINE, p).split(path.sep).some((x) => /:|~\d|[. ]$/.test(x));
 const dans = (p, dossier) => { const a = norme(p), b = norme(dossier); return a === b || a.startsWith(b + path.sep); };
 
 // Suit les liens symboliques, même si le fichier n'existe pas encore.
@@ -44,7 +46,7 @@ const DECISIONS = ['approuver', 'refuser', 'reprendre', 'sceller'], SANS_FENETRE
 const EN_LIGNE = /\b(?:node|bun|deno|python3?|py|ruby|perl|php)\b[^|;&]*\s(?:-e|-p|-pe|-c|-r|--eval|--print|eval)\b|\b(?:ba|z|da)?sh\s+-\w*c\b|\b(?:pwsh|powershell)\b.*-(?:c|e)\w*|\b(?:eval|iex|Invoke-Expression|base64|certutil)\b/i;
 const PROTEGE = /mandat\.json|journal\.jsonl|coffre|\.claude|\bmoteur\b|z12\.mjs|\bconfig[\\/]/i;
 // Le shell recolle cof""fre en coffre : on juge aussi la commande sans guillemets ni échappements.
-const recoller = (c) => c.replace(/["'`^\\]/g, '');
+const recoller = (c) => c.replace(/["'`^\\\u2018-\u201F]/g, '');
 
 function commande(e, poste, sousAgent) {
   const c = String(e.tool_input?.command ?? '').trim();
@@ -65,9 +67,10 @@ function commande(e, poste, sousAgent) {
   }
   if (!poste) return neutre;
   if (canonique) {
-    const p = c.match(/--poste[= ]["']?([a-z]+)/)?.[1];
-    if ((c.match(/--poste/g) ?? []).length > 1 || (p && p !== poste)) return non(`Tu es ${poste} : utilise --poste ${poste}.`);
-    if ((['nouveau', 'passer'].includes(canonique[1]) || /z12\.mjs skills\s+["']?installer/.test(c)) && poste !== 'camille') return non('Seule Camille lance cette commande.');
+    // Le shell retire guillemets et espaces en trop : seule la forme exacte est acceptée, une seule fois.
+    const postes = recoller(c).match(/--poste/g) ?? [];
+    if (postes.length > 1 || (postes.length && !new RegExp(` --poste[= ]${poste}(?= |$)`).test(c))) return non(`Tu es ${poste} : utilise --poste ${poste}, sans guillemets ni espace en trop.`);
+    if ((['nouveau', 'passer'].includes(canonique[1]) || /z12\.mjs skills\s+installer/.test(recoller(c))) && poste !== 'camille') return non('Seule Camille lance cette commande.');
     return permis('commande du moteur');
   }
   if (!CONSTRUCTEURS.includes(poste)) return non('Ce poste utilise seulement : node z12.mjs <commande>, sans enchaînement ni caractères $ ( ) ; & | < >. Mets un long texte dans un fichier.');
@@ -91,7 +94,7 @@ function ecriture(p, poste) {
   }
   if (!rel) return non(`Écris dans mandats/<id>/ : le reste du dépôt n'appartient pas à ${poste}.`);
   let m; try { m = charger(rel[0]); } catch { return non(`Mandat inconnu : ${rel[0]}`); }
-  const realisateur = PARCOURS[m.type].realisateur, nom = rel[1];
+  const realisateur = PARCOURS[m.type].realisateur, nom = rel[1].toLowerCase();
   if (nom === 'solution' || nom === 'cas-reglage.json') return poste === realisateur ? permis('réalisation') : non(`Seul ${realisateur} écrit la solution de ce mandat.`);
   if (nom === 'defauts' || nom === 'jugement.json') return poste === 'otto' ? permis('contrôle') : non('Seul Otto écrit les défauts et le jugement.');
   if (['service.json', 'controle-initial.json', 'preuves'].includes(nom)) return poste === 'hugo' ? permis('service') : non('Seul Hugo écrit les preuves de mise en service.');
@@ -106,6 +109,8 @@ export function decider(e) {
   const poste = POSTES.includes(e.agent_type) ? e.agent_type : null;
   const sousAgent = Boolean(e.agent_id), outil = e.tool_name ?? '', i = e.tool_input ?? {};
   if (['Bash', 'PowerShell', 'Monitor'].includes(outil)) return commande(e, poste, sousAgent);
+  const chemin = ['Read', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Grep', 'Glob'].includes(outil) ? i.file_path ?? i.notebook_path ?? i.path : null;
+  if (chemin && ambigu(resoudre(chemin, e.cwd))) return non('Nom de fichier ambigu sous Windows : utilise le nom complet et exact.');
   if (['Write', 'Edit', 'MultiEdit', 'NotebookEdit'].includes(outil)) return ecriture(resoudre(i.file_path ?? i.notebook_path ?? '.', e.cwd), poste);
   if (outil === 'Read' && dans(resoudre(i.file_path ?? '.', e.cwd), COFFRE)) return poste === 'otto' ? neutre : non('Le coffre contient les cas réservés d\'Otto.');
   if (['Grep', 'Glob'].includes(outil) && poste !== 'otto') {
