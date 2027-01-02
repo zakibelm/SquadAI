@@ -1,0 +1,32 @@
+[Unit]
+Description=Atelier Squad : relie squadai.z12.agency a Claude Code
+Requires=squad-atelier.socket
+After=network-online.target squad-atelier.socket
+[Service]
+User=squad
+Group=squad
+WorkingDirectory=/home/squad/SquadAI
+Environment=HOME=/home/squad DISABLE_AUTOUPDATER=1 LANG=C.UTF-8 Z12_RACINE=/home/squad/SquadAI
+Environment=ATELIER_ORIGINE=https://squadai.z12.agency ATELIER_DOSSIER=/var/lib/squad-atelier ATELIER_APPAREILS=/etc/squad-atelier/appareils.json
+ExecStart=/usr/bin/env node /usr/local/lib/squad/atelier/atelier/serveur.mjs
+StateDirectory=squad-atelier
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=3
+# Meme isolement que squad-camille.service
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindPaths=/home/squad
+ReadWritePaths=/home/squad
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+InaccessiblePaths=-/opt -/docker -/srv -/media -/var/www -/var/lib/docker -/var/backups -/var/log -/etc/nginx -/etc/letsencrypt -/run/docker.sock -/run/containerd
+IPAddressAllow=127.0.0.53
+IPAddressDeny=localhost link-local 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10
+MemoryMax=8G
+TasksMax=1024
+CPUWeight=50

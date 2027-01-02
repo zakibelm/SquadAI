@@ -99,7 +99,7 @@ Rien ne copie ces dossiers privés : la sauvegarde est à faire, comme l’indiq
 
 ## Cible de déploiement
 
-Adresse prévue : `squadai.z12.agency`. **Rien n’y est déployé.** Squad fonctionne aujourd’hui en local, dans Claude Code.
+Adresse : `squadai.z12.agency`. L’interface reliée à Claude Code est décrite dans [L’atelier](atelier.md). Le tableau ci-dessous garde la cible d’origine : pour l’usage personnel de Zaki, son forfait remplace la clé API.
 
 | Aujourd’hui, en local | Prévu, en ligne |
 | --- | --- |

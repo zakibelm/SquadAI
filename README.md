@@ -64,6 +64,7 @@ flowchart LR
 | Document | Contenu |
 | --- | --- |
 | [SOP : mener un mandat](docs/sop.md) | Marche à suivre, de l’ouverture au bilan, avec les refus, les blocages et les incidents |
+| [L’atelier](docs/atelier.md) | Travailler dans le navigateur avec Claude Code derrière : signer, ajouter un skill, installer |
 | [Architecture](docs/architecture.md) | Composants, trajet d’une étape, données, protections, limites et choix techniques |
 | [Plan](docs/plan.md) | Les six prochaines phases, leurs responsables et leurs critères de sortie |
 | [Mode d’emploi](docs/utilisation.md) | Parler à Camille, approuver, ouvrir un outil, installer les skills, limites |
@@ -75,7 +76,7 @@ flowchart LR
 
 ## Prochaines étapes
 
-Mener un premier mandat fictif avec Camille sur l’ordinateur de Zaki. Une mise en ligne est prévue à `squadai.z12.agency` ; rien n’y est encore déployé. La suite, jusqu’au premier client payant, est dans le [plan](docs/plan.md).
+Mener un premier mandat fictif avec Camille sur l’ordinateur de Zaki. L’interface en ligne est décrite dans [L’atelier](docs/atelier.md). La suite, jusqu’au premier client payant, est dans le [plan](docs/plan.md).
 
 Le skill de diagnostic des opérations, propre à Z12, reste à créer.
 

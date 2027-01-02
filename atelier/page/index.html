@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>SquadAI — Atelier Z12</title><link rel="stylesheet" href="/atelier.css"></head>
+<body><div class="shell">
+<div id="porte" class="porte hidden"></div>
+<div id="atelier" class="hidden">
+<header class="top"><div class="brand"><div class="mark">Z12</div><div><b>SquadAI</b><small>Atelier de collaboration</small></div></div>
+<nav class="nav" aria-label="Navigation principale"><button data-page="mandat" aria-current="page">Mandat</button><button data-page="equipe">Équipe</button><button data-page="dossier">Livrables</button><button data-page="journal">Journal</button><button data-page="ajouts">Skills et plugins</button></nav>
+<div class="row"><span id="lien" class="tag" role="status">Connexion…</span><button class="ghost" data-action="deconnexion">Quitter</button></div></header>
+<div id="demandes" class="pile" aria-live="polite"></div>
+<div id="page-mandat"><div class="intro"><div><div class="eyebrow">Espace mandat</div><h1 id="titre"></h1><p class="muted" id="sous-titre"></p></div><div class="actions"><select id="mandat-choix" aria-label="Choisir un mandat"></select><button id="arreter" class="danger" data-action="arreter">Arrêter le mandat</button></div></div>
+<nav id="etapes" class="steps" aria-label="Étapes du mandat"></nav><div class="progress"><i id="progres"></i></div>
+<main class="workspace"><div class="stack">
+<section class="panel ceo"><div class="panel-head"><div class="heading"><div class="role-icon">CEO</div><div><h3>Camille — Orchestration</h3><small>Ton seul point d’entrée. Elle coordonne l’équipe.</small></div></div><span id="camille-etat" class="tag good"></span></div>
+<div id="fil" class="thread"></div>
+<form id="ecrire" class="compose"><textarea id="message" rows="3" aria-label="Message à Camille" placeholder="Écrire à Camille…"></textarea><div class="row"><div class="actions"><button type="button" class="ghost" data-action="nouvelle">Nouvelle conversation</button><button type="button" class="ghost danger" id="interrompre" data-action="interrompre">Interrompre</button></div><button class="primary" type="submit">Envoyer →</button></div></form></section>
+<section class="panel" id="etape"></section></div>
+<aside class="stack aside"><section class="panel"><div class="panel-head"><h3>Agents en action</h3><span id="nb-actifs" class="tag good"></span></div><div id="actifs"></div></section><section class="panel"><div class="panel-head"><h3>Activité récente</h3></div><ul id="activite" class="timeline scroll"></ul></section></aside></main></div>
+<div id="page-equipe" class="hidden"><div class="intro"><div><h1>L’équipe Z12</h1><p class="muted">Onze postes. Camille active ceux dont le mandat a besoin.</p></div></div><div class="grid" id="equipe"></div></div>
+<div id="page-dossier" class="hidden"><div class="intro"><div><h1>Dossier du mandat</h1><p class="muted">Les fichiers produits par l’équipe, tels qu’ils sont sur le serveur.</p></div></div><section class="panel" id="dossier"></section></div>
+<div id="page-journal" class="hidden"><div class="intro"><div><h1>Journal du mandat</h1><p class="muted">Tenu par le moteur : passages, signatures, essais et coûts.</p></div></div><section class="panel"><ul class="timeline" id="journal"></ul></section></div>
+<div id="page-ajouts" class="hidden"><div class="intro"><div><h1>Skills et plugins</h1><p class="muted">Ajoute une compétence à Camille. Tu confirmes chaque ajout avec ton appareil, et il sert dès ton prochain message.</p></div></div>
+<div class="deux"><section class="panel"><h3>Ajouter un skill</h3><p class="note">Un fichier .skill, .zip ou SKILL.md.</p><form id="skill-fichier" class="recherche"><input type="file" id="fichier" accept=".skill,.zip,.md" aria-label="Fichier du skill"><button class="primary">Examiner</button></form><div class="divider"></div><h3 id="skills-titre">Skills</h3><input id="filtre" type="search" placeholder="Filtrer" aria-label="Filtrer les skills" class="ecart"><ul id="skills" class="liste"></ul></section>
+<section class="panel"><h3>Ajouter un plugin</h3><form id="plugin-recherche" class="recherche"><input id="mots" type="search" placeholder="Chercher un plugin, ou nom@catalogue" aria-label="Chercher un plugin"><button class="primary">Chercher</button></form><ul id="resultats" class="liste scroll"></ul><div class="divider"></div><h3>Plugins installés</h3><ul id="plugins" class="liste"></ul><div class="divider"></div><h3>Catalogues</h3><ul id="catalogues" class="liste"></ul><form id="catalogue" class="recherche"><input id="source" placeholder="proprietaire/depot" aria-label="Nouveau catalogue"><button>Ajouter</button></form></section></div></div>
+<footer class="footer">SquadAI Z12 · Claude Code travaille sur ton serveur, avec ton forfait</footer></div>
+</div><div id="voile" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dialogue-titre"></div><div id="avis" class="toast hidden" role="status"></div>
+<script src="/atelier.js"></script></body></html>

@@ -65,7 +65,7 @@ Les phases 2 et 3 peuvent avancer en parallèle.
 
 ## Mise en ligne prévue : squadai.z12.agency
 
-Zaki a choisi cette adresse le 1er janvier 2027. C’est une cible : rien n’y est déployé, et Squad fonctionne pour l’instant dans Claude Code, sur l’ordinateur de Zaki.
+Zaki a choisi cette adresse le 1er janvier 2027. Le 2 janvier 2027, il a demandé d’y travailler lui-même, avec Claude Code derrière et son forfait : voir [L’atelier](atelier.md). Ce qui suit reste à faire avant un mandat réel en ligne ou l’ouverture à d’autres personnes.
 
 **Quand :** après les phases 1 et 3, d’abord avec des mandats fictifs. Aucun mandat réel en ligne avant les cinq [preuves de mise en service](fonctionnement.md#preuves-de-mise-en-service).
 

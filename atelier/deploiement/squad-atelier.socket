@@ -1,0 +1,9 @@
+[Unit]
+Description=Porte de l'atelier Squad, ouverte a nginx seulement
+[Socket]
+ListenStream=/run/squad-atelier.sock
+SocketUser=www-data
+SocketGroup=www-data
+SocketMode=0600
+[Install]
+WantedBy=sockets.target
