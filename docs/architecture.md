@@ -93,11 +93,24 @@ Rien ne copie ces dossiers privés : la sauvegarde est à faire, comme l’indiq
 - L’usage des modèles n’est pas mesuré automatiquement : il se saisit comme un coût.
 - L’équipe travaille quand une conversation est ouverte. Rien ne tourne en continu.
 
+## Cible de déploiement
+
+Adresse prévue : `squadai.z12.agency`. **Rien n’y est déployé.** Squad fonctionne aujourd’hui en local, dans Claude Code.
+
+| Aujourd’hui, en local | Prévu, en ligne |
+| --- | --- |
+| Conversation dans un terminal | Interface web derrière un portail de connexion |
+| Fenêtre de permission de Claude Code | Signature en ligne, réservée à Zaki |
+| Claude Code avec l’abonnement | Service d’agents avec une clé API plafonnée |
+| Dossiers sur l’ordinateur | Stockage durable et sauvegardé |
+
+Le moteur, les parcours, les fiches des postes et les règles du garde-fou sont repris tels quels. Les décisions et les travaux à faire sont dans le [plan](plan.md#mise-en-ligne-prévue--squadaiz12agency).
+
 ## Choix faits, et quand les revoir
 
 | Choix | Raison | À revoir si |
 | --- | --- | --- |
-| Claude Code comme plateforme | Agents, permissions et connecteurs déjà fournis, sans serveur | L’équipe doit travailler sans conversation ouverte |
+| Claude Code comme plateforme | Agents, permissions et connecteurs déjà fournis, sans serveur | La mise en ligne prévue commence, ou l’équipe doit travailler sans conversation ouverte |
 | Un seul orchestrateur | Un seul interlocuteur et un seul registre | Plusieurs personnes dirigent des mandats en même temps |
 | Registre en fichiers | Simple, lisible, hors ligne | Deux ordinateurs doivent partager les mandats |
 | Opus pour Camille et Otto, Sonnet pour les autres | Hypothèse de départ | Les comparaisons d’Otto montrent mieux ou moins cher |
