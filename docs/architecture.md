@@ -83,7 +83,7 @@ Rien ne copie ces dossiers privés : la sauvegarde est à faire, comme l’indiq
 - **Producteur et contrôleur séparés.** Le réalisateur ne lit pas les cas réservés.
 - **Deux clés pour un outil externe.** Il doit figurer dans la fiche du poste et dans la fiche de mandat approuvée.
 - **Arrêt.** Un dépassement de budget ou un troisième retour bloque le mandat. Seul Zaki le reprend.
-- **Essai isolé.** Le code des agents tourne avec les permissions de Node : ni registre, ni coffre, ni autre programme.
+- **Essai isolé.** Le code des agents tourne avec les permissions de Node : ni registre, ni coffre, ni autre programme. Le module `node:sqlite` est coupé, car il échappe à ces permissions.
 - **Registre scellé.** Chaque ligne du journal porte l’empreinte du registre. Une modification à la main bloque le mandat jusqu’à `sceller`, une décision de Zaki.
 - **Lecture seule par défaut.** Un outil externe ouvert ne fait que lire sans demander. Toute action passe par Zaki.
 - **Refus par défaut.** Si le garde-fou tombe en erreur, l’appel est bloqué.

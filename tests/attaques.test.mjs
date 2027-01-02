@@ -71,6 +71,28 @@ test('outil externe : seule une lecture passe sans Zaki', () => {
   for (const o of actions) { assert.equal(d('maya', o, {}), 'ask', o); assert.equal(d('maya', o, {}, { permission_mode: 'bypassPermissions' }), 'deny', o); }
 });
 
+test('un poste ne se fait pas passer pour un autre', () => {
+  const formes = ['--poste otto', '--poste  otto', "--poste ''otto", '--poste ""otto', '--poste "otto"', "--poste=''otto", '--poste=otto', '--pos""te otto', "--po'ste' otto", '--poste “otto”', '--poste nadia --poste otto', '--poste nadia --pos""te otto', '--poste nadia""x'];
+  for (const f of formes) for (const c of ['essai a --lot reserves', 'fermer-defaut a --defaut D1 --preuve "ok"']) assert.equal(sh('nadia', `node z12.mjs ${c} ${f}`), 'deny', `${c} ${f}`);
+  for (const c of ['skills installer x.zip', 'skills  installer x.zip', 'skills insta""ller x.zip']) assert.equal(sh('nadia', `node z12.mjs ${c}`), 'deny', c);
+  for (const c of ['essai a --lot reglage --poste nadia', 'essai a --poste=nadia --lot reglage', 'etat a']) assert.equal(sh('nadia', `node z12.mjs ${c}`), 'allow', c);
+});
+
+test('un autre nom du même fichier n\'ouvre aucun droit', () => {
+  nouveau('noms'); const ou = (f) => ({ file_path: path.join(racine, f) });
+  for (const f of ['Jugement.json', 'SERVICE.json', 'Fiche.json', 'Mesures-Depart.json', 'Solution/t.mjs', 'Preuves/x.txt', '01-Cadrage.md', 'Mandat.json', 'mandat.json::$DATA', 'MANDAT~1.JSO', 'journal.jsonl.', 'fiche.json ']) assert.equal(d('maya', 'Write', ou(`mandats/noms/${f}`)), 'deny', f);
+  for (const f of ['coffre::$INDEX_ALLOCATION/noms/reserves.json', 'coffre./noms/reserves.json']) assert.equal(d('maya', 'Read', ou(f)), 'deny', f);
+  assert.equal(d('hugo', 'Write', ou('mandats/noms/service.json')), 'allow'); assert.equal(d('maya', 'Write', ou('mandats/noms/notes.md')), 'allow');
+});
+
+test('une solution n\'écrit pas hors de son essai par SQLite', () => {
+  nouveau('sqlite'); const cible = path.join(racine, 'mandats/sqlite/vol.txt');
+  ecrire('mandats/sqlite/solution/t.mjs', `let r; try { const { DatabaseSync } = await import('node:sqlite'); new DatabaseSync(${JSON.stringify(cible)}).exec('create table a(b)'); r = 'PERMIS'; } catch { r = 'refusé'; } console.log(JSON.stringify({ r }));`);
+  ecrire('mandats/sqlite/solution/essai.json', { commande: ['node', 't.mjs'] });
+  ecrire('mandats/sqlite/cas-reglage.json', [{ id: 'R1', categorie: 'normale', pas: [{ entree: {}, attendu: { r: 'refusé' } }] }]);
+  oui('essai', 'sqlite', '--lot', 'reglage', '--poste', 'nadia'); assert.ok(!fs.existsSync(cible));
+});
+
 test('un registre modifié à la main est refusé, puis scellé par Zaki', () => {
   nouveau('main'); const m = lire('mandats/main/mandat.json');
   ecrire('mandats/main/mandat.json', { ...m, etape: 6 });
