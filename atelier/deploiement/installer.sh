@@ -27,6 +27,7 @@ cat > /usr/local/sbin/squad-appareil <<'F'
 ATELIER_DOSSIER=/var/lib/squad-atelier ATELIER_APPAREILS=/etc/squad-atelier/appareils.json exec node /usr/local/lib/squad/atelier/atelier/appareil.mjs "$@"
 F
 chmod 755 /usr/local/sbin/squad-appareil
+install -m 755 "$cible"/atelier/deploiement/squad-n8n.sh /usr/local/sbin/squad-n8n
 systemctl daemon-reload; systemctl enable -q --now squad-atelier.socket; systemctl restart squad-atelier.service
 sleep 2; systemctl is-active squad-atelier.service
 code=$(curl -s -o /dev/null -w '%{http_code}' --unix-socket /run/squad-atelier.sock http://atelier/api/etat); [[ $code == 401 ]] || { echo "L'atelier répond $code au lieu de 401 : nginx n'est pas modifié."; exit 1; }

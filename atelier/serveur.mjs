@@ -19,10 +19,10 @@ const DECISION = /^node (?:\.\/)?z12\.mjs (approuver|refuser|reprendre|sceller) 
 const jeton = () => crypto.randomBytes(32).toString('base64url');
 const empreinte = (x) => crypto.createHash('sha256').update(x).digest('hex');
 
-export function creerServeur({ origine, dossier, appareils, claude = 'claude', env, reposMs }) {
+export function creerServeur({ origine, dossier, appareils, claude = 'claude', env, connecteurs, reposMs }) {
   fs.mkdirSync(dossier, { recursive: true, mode: 0o700 });
   const fichierDemandes = path.join(dossier, 'demandes-appareils.json');
-  const camille = new Camille({ claude, racine: RACINE, env, dossier, reposMs });
+  const camille = new Camille({ claude, racine: RACINE, env, dossier, connecteurs, reposMs });
   const ajouts = new Ajouts({ claude, env, racine: RACINE, maison: env.HOME });
   const defis = new Defis(), sessions = new Map(), flux = new Set(), actions = new Map();
   const securise = origine.startsWith('https:');
@@ -221,7 +221,7 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === path.join(SOURCE, 'a
   const env = Object.fromEntries(['PATH', 'HOME', 'USER', 'LANG', 'TZ', 'DISABLE_AUTOUPDATER', 'SystemRoot', 'APPDATA', 'USERPROFILE', 'TEMP'].filter((k) => e[k]).map((k) => [k, e[k]]));
   env.CLAUDE_CODE_SYNC_SKILLS = '1'; // skills et plugins du compte claude.ai connecté
   const port = Number(e.ATELIER_PORT ?? 8712);
-  const { serveur } = creerServeur({ origine: e.ATELIER_ORIGINE ?? `http://localhost:${port}`, dossier, appareils: e.ATELIER_APPAREILS ?? path.join(dossier, 'appareils.json'), claude: e.ATELIER_CLAUDE ?? 'claude', env });
+  const { serveur } = creerServeur({ origine: e.ATELIER_ORIGINE ?? `http://localhost:${port}`, dossier, appareils: e.ATELIER_APPAREILS ?? path.join(dossier, 'appareils.json'), claude: e.ATELIER_CLAUDE ?? 'claude', env, connecteurs: e.ATELIER_CONNECTEURS });
   // Sur le serveur, systemd ouvre la porte et la donne : seul nginx peut y frapper.
   if (e.LISTEN_FDS === '1') serveur.listen({ fd: 3 }); else serveur.listen(port, '127.0.0.1', () => console.log(`Atelier : http://localhost:${port}`));
   for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { serveur.close(); serveur.closeAllConnections(); setTimeout(() => process.exit(0), 300); });

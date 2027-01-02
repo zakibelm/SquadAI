@@ -44,7 +44,7 @@ Quand une étape attend ta décision, Camille la résume, puis Claude Code ouvre
 1. Hugo constate l’état des serveurs, des sauvegardes et des accès. Il l’écrit dans `controle-initial.json`, avec un fichier de preuve par point. Sans lui, le moteur refuse une fiche réelle.
 2. Demande à Camille un mandat en mode `reel`.
 3. Ouvre les outils nécessaires, un par un :
-   - ajoute l’outil à la ligne `tools` de la fiche du poste, par exemple `mcp__n8n__execute_workflow` ;
+   - ajoute l’outil à la ligne `tools` de la fiche du poste, par exemple `mcp__n8n__execute_workflow` (Nadia a déjà ceux qui servent à créer un workflow) ;
    - Inès l’inscrit dans `outils_permis` de la fiche du mandat, que tu approuves.
 
 Les deux sont nécessaires. L’accès se ferme quand le mandat se termine, expire, dépasse son budget ou s’arrête. Seule une lecture passe ensuite sans toi : tout envoi, brouillon, publication, partage, lancement de workflow ou verbe inconnu demande ta confirmation.

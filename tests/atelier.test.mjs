@@ -8,10 +8,10 @@ import { DEPOT, ecrire, md, racine, z12 } from './outils.mjs';
 
 const { creerServeur } = await import('../atelier/serveur.mjs');
 const { codeAppareil } = await import('../atelier/signature.mjs');
-const maison = path.join(racine, 'maison'), dossier = path.join(racine, 'atelier'), appareils = path.join(racine, 'appareils.json');
+const maison = path.join(racine, 'maison'), dossier = path.join(racine, 'atelier'), appareils = path.join(racine, 'appareils.json'), connecteurs = path.join(racine, 'connecteurs.json');
 fs.mkdirSync(maison);
 const ORIGINE = 'https://atelier.test';
-const { serveur, camille } = creerServeur({ origine: ORIGINE, dossier, appareils, claude: [process.execPath, path.join(DEPOT, 'tests', 'aides', 'faux-claude.mjs')], env: { PATH: process.env.PATH, HOME: maison, SystemRoot: process.env.SystemRoot ?? '' } });
+const { serveur, camille } = creerServeur({ origine: ORIGINE, dossier, appareils, connecteurs, claude: [process.execPath, path.join(DEPOT, 'tests', 'aides', 'faux-claude.mjs')], env: { PATH: process.env.PATH, HOME: maison, SystemRoot: process.env.SystemRoot ?? '' } });
 
 // Un appareil de Zaki, imité : il signe comme le ferait un téléphone.
 const paire = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }), b = (x) => Buffer.from(x).toString('base64url');
@@ -67,6 +67,15 @@ test('atelier : Camille reçoit les messages, sans clé API ni mode sans demande
   const l = JSON.parse(fs.readFileSync(path.join(maison, 'lancement.json')));
   assert.ok(l.args.includes('manual') && l.args.includes('camille') && l.args.includes('--strict-mcp-config'));
   assert.ok(!l.args.some((a) => /dangerous|bypass/i.test(a)) && !l.env.includes('ANTHROPIC_API_KEY'));
+});
+
+test('atelier : seuls les connecteurs du serveur sont chargés, toujours en mode strict', async () => {
+  const lancer = async (t) => { camille.arreter(); await api('message', { texte: t }); await dernier(`reçu : ${t}`); return JSON.parse(fs.readFileSync(path.join(maison, 'lancement.json'))).args; };
+  assert.ok(!(await lancer('sans')).some((a) => a.startsWith('--mcp-config')));
+  fs.writeFileSync(connecteurs, '{"mcpServers":{}}');
+  const args = await lancer('avec');
+  assert.ok(args.includes(`--mcp-config=${connecteurs}`) && args.includes('--strict-mcp-config'));
+  fs.unlinkSync(connecteurs); camille.arreter();
 });
 
 test('atelier : approuver exige une signature liée au contenu affiché', async () => {

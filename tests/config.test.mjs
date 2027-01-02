@@ -16,7 +16,9 @@ test('chaque poste a sa fiche, et seule Camille délègue', () => {
     assert.match(t, new RegExp(`^---\\nname: ${nom}\\n`));
     const outils = t.match(/^tools: (.*)$/m)[1];
     assert.equal(outils.includes('Agent'), nom === 'camille');
-    assert.ok(!outils.includes('mcp__'), `${nom} : aucun outil externe ouvert par défaut`);
+    const externes = outils.split(', ').filter((o) => o.startsWith('mcp__'));
+    assert.ok(nom === 'nadia' ? externes.every((o) => o.startsWith('mcp__n8n__')) : !externes.length, `${nom} : outil externe imprévu`);
+    assert.ok(!externes.some((o) => /\*|publish|delete|archive|execute/.test(o)), `${nom} : publication, suppression ou lancement ouvert`);
   }
   const delegues = agents.camille.match(/Agent\((.*?)\)/)[1].split(', ');
   assert.deepEqual(delegues.sort(), POSTES.filter((p) => p !== 'camille').sort());

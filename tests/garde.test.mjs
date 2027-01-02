@@ -77,6 +77,7 @@ test('outil externe ouvert par une fiche réelle approuvée', async () => {
   assert.equal(d('nadia', 'mcp__n8n__execute_workflow', {}), 'ask');
   assert.equal(d('nadia', 'mcp__n8n__get_workflow_details', {}), 'allow');
   assert.equal(d('nadia', 'mcp__n8n__delete_agent', {}), 'ask');
+  for (const o of ['create_workflow_from_code', 'update_workflow', 'test_workflow']) assert.equal(d('nadia', `mcp__n8n__${o}`, {}), 'ask', o);
   assert.equal(d('sam', 'mcp__n8n__execute_workflow', {}), 'deny');
   assert.equal(d('nadia', 'mcp__Gmail__send_message', {}), 'deny');
   ecrire('mandats/r/fiche.json', { date_fin: '2099-01-01', budget_depenses: 9999, outils_permis: [{ poste: 'nadia', outil: 'mcp__n8n__*' }] });
