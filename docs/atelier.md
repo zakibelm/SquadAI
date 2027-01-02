@@ -83,11 +83,11 @@ Les modèles de génération d'images, de vidéo et d'avatar demandent une carte
 
 Léo écrit ses textes et ses pages dans `studio/<nom>/`, puis demande le rendu avec `node z12.mjs studio <nom> <action>`. La demande passe par `/run/squad-media.sock` à un service à part (`squad-media@.service`) : aucun réseau, seul le dossier `studio/` visible, 8 Go et 30 minutes au plus. Ses actions ont une forme fixe, donc elles ne demandent pas ta signature. Les vidéos se regardent dans l'onglet **Studio**.
 
-Le studio a aussi un catalogue d'effets HyperFrames préparé pour un rendu sans réseau (`outils/media/effets.mjs`), des bruitages (earshot et sons Pixabay) et onze musiques libres de huashu-motion, vérifiées par empreinte. `media essai-effets 4` rend chaque effet montable une fois et retire de la recherche ceux qui échouent ; relance-le après chaque `installer-media.sh`, qui refait le catalogue.
+Le studio a aussi un catalogue d'effets HyperFrames préparé pour un rendu sans réseau (`outils/media/effets.mjs`), des bruitages (earshot et sons Pixabay) et onze musiques libres de huashu-motion, vérifiées par empreinte. `media essai-effets 4` rend chaque effet montable une fois et retire de la recherche ceux qui échouent ; `installer-media.sh` garde ces résultats, mais relance l'essai si tu changes la version de HyperFrames ou du catalogue. `modele` remplit cinq vidéos courtes de claude-animation-skills à partir d'un fichier JSON.
 
 OpenMontage est sous licence AGPL-3.0 : ses textes sont lus tels quels sur notre serveur, sans être copiés dans ce dépôt. Ne livre pas une version modifiée à un client sans respecter cette licence.
 
-Deux skills l'accompagnent, `studio-video` et `contenu-social`. `installer-skills-media.sh` les assemble : notre consigne, plus des annexes de texte de six projets libres à un commit fixe. Leurs scripts et leurs consignes d'envoi de statistiques ou de promotion ne sont pas repris.
+Deux skills l'accompagnent, `studio-video` et `contenu-social`. `installer-skills-media.sh` les assemble : notre consigne, plus des annexes de texte de huit projets libres à un commit fixe. Leurs scripts et leurs consignes d'envoi de statistiques ou de promotion ne sont pas repris.
 
 ## À savoir
 

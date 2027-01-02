@@ -23,6 +23,7 @@ export const ACTIONS = {
   effet: { forme: '<nom-de-l-effet>', regles: [MOTS], facultatif: 0 },
   son: { forme: '<mots-anglais> <sortie.wav>', regles: [MOTS, f('wav')], facultatif: 0 },
   musique: { forme: '<titre|liste> [sortie.mp3] [secondes]', regles: [MOTS, f('mp3'), /^[1-9]\d{0,2}$/], facultatif: 2 },
+  modele: { forme: '<courbe|trajet|telephone|escalier|arbre> <donnees.json> <sortie.mp4>', regles: [/^(?:courbe|trajet|telephone|escalier|arbre)$/, f('json'), f('mp4')], facultatif: 0 },
   mixer: { forme: '<vidéo avec voix> <musique.mp3|wav> <sortie.mp4>', regles: [f(film), f(son), f('mp4')], facultatif: 0 },
   recadrer: { forme: '<vidéo> <sortie.mp4>', regles: [f(film), f('mp4')], facultatif: 0 },
   analyser: { forme: '<vidéo> <planche.png>', regles: [f(film), f('png')], facultatif: 0 },

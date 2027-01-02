@@ -7,7 +7,7 @@ description: Écrire les accroches, scripts parlés, légendes, carrousels, titr
 
 Méthodes tirées de projets libres (voir `references/SOURCES.md`), en anglais. Écris toujours le résultat en français québécois clair, sauf demande contraire.
 
-Ignore leurs scripts Python, leurs commandes `/…`, leurs fichiers `~/.claude/…` et `.agents/…` : rien de tout ça n'existe ici. Tu notes toi-même tes accroches, et tu le dis comme un avis, jamais comme un score mesuré.
+Ignore leurs scripts Python, leurs commandes `/…`, leurs outils `contentskills_…`, leurs fichiers `~/.claude/…` et `.agents/…` : rien de tout ça n'existe ici. Tu notes toi-même tes accroches, et tu le dis comme un avis, jamais comme un score mesuré.
 
 | Besoin | Lire |
 | --- | --- |
@@ -17,6 +17,9 @@ Ignore leurs scripts Python, leurs commandes `/…`, leurs fichiers `~/.claude/�
 | Extraits courts d'une longue vidéo | `references/shorts.md` |
 | Titre et miniature YouTube | `references/titre-miniature.md` |
 | Publicité : angles, textes, formats, limites de caractères | `references/publicite.md`, `references/accroches-pub.md`, `references/formats-pub.md`, `references/limites-plateformes.md` |
+| Cent modèles d'accroches, par angle | `references/cent-accroches.md` |
+| Publication complète, puis note critique | `references/ecrire.md`, `references/noter.md` |
+| Un long contenu en une semaine de publications | `references/decliner.md` |
 | Persuasion honnête | `references/psychologie.md` |
 
 ## Règles
