@@ -12,7 +12,7 @@ if a.langue == "fr":
     son, debit = Kokoro(f"{M}/kokoro-v1.0.onnx", f"{M}/voices-v1.0.bin").create(texte, voice="ff_siwis", lang="fr-fr", speed=a.vitesse)
     soundfile.write(a.sortie, son, debit)
 else:
-    from piper import PiperVoice, SynthesisConfig
+    from piper_tts import PiperVoice, SynthesisConfig
     with wave.open(a.sortie, "wb") as f:
         PiperVoice.load(f"{M}/ar_JO-kareem-medium.onnx").synthesize_wav(texte, f, syn_config=SynthesisConfig(length_scale=1 / a.vitesse))
 print(a.sortie)
