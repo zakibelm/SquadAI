@@ -64,6 +64,21 @@ Nadia n'a aucun outil pour publier, lancer en production ou supprimer : tu publi
 
 Le jeton est dans `/etc/squad-atelier/connecteurs.json`, lisible par root et le compte `squad`. Un programme lancé par un agent pourrait donc le lire et agir sans passer par le garde-fou : lis chaque commande avant de signer.
 
+## Outils média
+
+`atelier/deploiement/installer-media.sh`, en root depuis un clone du dépôt, installe dans `/usr/local/lib/squad/media` ce qui tourne sans carte graphique. Une seule commande, `media` :
+
+| Commande | Outil | Usage |
+| --- | --- | --- |
+| `media voix "texte" sortie.wav` | Kokoro (français), Piper avec `--langue ar` (arabe standard) | Voix de synthèse |
+| `media transcrire video.mp4 sortie.srt` | faster-whisper, pysubs2 | Sous-titres `.srt`, `.vtt` ou `.ass` |
+| `media hyperframes render <dossier>` | HyperFrames | Vidéo à partir de HTML |
+| `media auto-editor`, `media yt-dlp`, `media ffmpeg` | Les outils d'origine | Silences, références, montage |
+| `media python script.py` | MoviePy, librosa | Variantes en lot, tempo |
+| `media essai` | Toute la chaîne | Fabrique une vidéo de 6 secondes |
+
+Les modèles de génération d'images, de vidéo et d'avatar demandent une carte graphique : ils ne sont pas installés. Les agents n'ont pas encore accès à `media`.
+
 ## À savoir
 
 - L'atelier a sa propre conversation avec Camille. Celle du terminal ou de Remote Control est séparée, mais les mandats sont les mêmes.
