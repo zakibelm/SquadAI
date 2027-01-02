@@ -1,0 +1,55 @@
+# L'atelier relié à Claude Code
+
+[← Retour au README](../README.md)
+
+Zaki travaille dans l'atelier, à `squadai.z12.agency`. Claude Code travaille derrière, sur son serveur, avec son forfait. C'est un outil personnel : une seule personne s'y connecte.
+
+```mermaid
+flowchart LR
+  Z["Zaki<br/>navigateur"] -- "mot de passe, puis clé d'accès" --> N["nginx"]
+  N -- "porte réservée à nginx" --> A["Atelier<br/>atelier/serveur.mjs"]
+  A <-- "canal privé" --> C["Claude Code<br/>Camille et l'équipe"]
+  C --> G["Garde-fou et moteur<br/>inchangés"]
+  G --> M[("mandats/")]
+  A -- "lecture" --> M
+```
+
+## Ce qu'on y fait
+
+| Action | Protection |
+| --- | --- |
+| Écrire à Camille, répondre à ses questions, lire les livrables | Connexion |
+| Refuser, interrompre Camille, arrêter un mandat | Connexion |
+| Approuver ou renvoyer une étape, reprendre un mandat, permettre une commande sensible | Signature |
+| Ajouter ou retirer un skill ou un plugin | Signature |
+
+**Signature :** empreinte, visage ou NIP de l'appareil (WebAuthn). Le serveur garde seulement la clé publique. Chaque signature sert une fois et vise un contenu précis : si une pièce change après l'affichage, elle est refusée.
+
+## Ajouter un appareil
+
+1. Dans l'atelier, donne un nom à l'appareil et enregistre-le.
+2. Dans la console du serveur, colle la commande affichée : `squad-appareil accepter <code>`.
+
+`squad-appareil liste` montre les appareils acceptés. `squad-appareil retirer <code>` en retire un et ferme ses connexions.
+
+## Installer ou mettre à jour
+
+En root, avec le commit complet voulu : `bash atelier/deploiement/installer.sh <commit>`. Le script garde l'ancienne version dans `/root/atelier-avant-…` et ne change nginx que si l'atelier répond correctement.
+
+- Code : `/usr/local/lib/squad/atelier`, propriété de root.
+- Appareils acceptés : `/etc/squad-atelier/appareils.json`, propriété de root.
+- Conversation : `/var/lib/squad-atelier`.
+- Journal : `journalctl -u squad-atelier`.
+
+Pour essayer en local : `node atelier/serveur.mjs`, puis `http://localhost:8712`. L'appareil s'accepte avec `node atelier/appareil.mjs accepter <code>`.
+
+## À savoir
+
+- L'atelier a sa propre conversation avec Camille. Celle du terminal ou de Remote Control est séparée, mais les mandats sont les mêmes.
+- Claude Code se met en veille après 30 minutes sans travail et reprend la conversation au message suivant. Un redémarrage annule une signature en attente : redemande-la à Camille.
+- Les skills et plugins du compte claude.ai sont synchronisés par Claude Code et ne se retirent pas ici.
+- Les serveurs MCP des plugins ne sont pas chargés (`--strict-mcp-config`).
+- **Limite :** un programme lancé par Nadia, Sam ou Hugo a les droits du compte `squad`. Il ne peut ni signer avec ta clé ni ajouter un appareil, mais il pourrait écrire dans les mandats. Lis chaque commande avant de signer.
+- L'échange avec Claude Code suit le même protocole que son SDK officiel, peu documenté pour la ligne de commande. Les mises à jour automatiques sont coupées : refaire un essai avant de changer de version.
+
+Usage du forfait vérifié le 2 janvier 2027 : connecté avec son propre forfait, [`claude -p` puise dans les limites du forfait](https://support.claude.com/en/articles/17154008). Ouvrir l'atelier à d'autres personnes demanderait [une clé API](https://code.claude.com/docs/en/legal-and-compliance).
